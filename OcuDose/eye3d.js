@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const BASE_A = 8.89;
 const EQUATORIAL_B = 11.275;
@@ -13,32 +14,43 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 renderer.setSize(wrapper.clientWidth, wrapper.clientHeight, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
-renderer.setClearColor('#1C0C13', 1);
+renderer.toneMappingExposure = 1.03;
+renderer.setClearColor(0, 0);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#1C0C13');
+const pmrem = new THREE.PMREMGenerator(renderer);
+const studio = new RoomEnvironment();
+scene.environment = pmrem.fromScene(studio, 0.035).texture;
+scene.environmentIntensity = 0.5;
+studio.dispose();
+pmrem.dispose();
+
 const camera = new THREE.PerspectiveCamera(38, wrapper.clientWidth / wrapper.clientHeight, 0.001, 2);
-camera.position.set(0, 0.008, 0.072);
+const resetCameraTarget = new THREE.Vector3(-0.001, 0.0035, 0);
+const resetCameraPosition = new THREE.Vector3();
+function frameEye() {
+  const aspect = Math.max(0.5, camera.aspect || 1);
+  resetCameraPosition.set(resetCameraTarget.x, 0.006, Math.max(0.054, 0.055 / aspect));
+}
+frameEye();
+camera.position.copy(resetCameraPosition);
 const controls = new OrbitControls(camera, canvas);
-controls.target.set(0, 0, 0);
+controls.target.copy(resetCameraTarget);
 controls.enableDamping = true;
 controls.minDistance = 0.035;
 controls.maxDistance = 0.15;
 let cameraResetProgress = 1;
-const resetCameraPosition = new THREE.Vector3(0, 0.008, 0.072);
-const resetCameraTarget = new THREE.Vector3(0, 0, 0);
 const resetCameraStart = new THREE.Vector3();
 const resetTargetStart = new THREE.Vector3();
 
-scene.add(new THREE.HemisphereLight(0xe5f2ef, 0x241e1b, 1.25));
-const keyLight = new THREE.DirectionalLight(0xffe6c8, 2.35);
-keyLight.position.set(-0.035, 0.042, 0.045);
+scene.add(new THREE.HemisphereLight(0xfff4ee, 0x845b65, 1.18));
+const keyLight = new THREE.DirectionalLight(0xfff0e6, 1.75);
+keyLight.position.set(-0.035, 0.046, 0.055);
 scene.add(keyLight);
-const fillLight = new THREE.DirectionalLight(0x9bc7c5, 0.85);
+const fillLight = new THREE.DirectionalLight(0xf6e5ee, 0.6);
 fillLight.position.set(0.045, -0.018, 0.025);
 scene.add(fillLight);
-const rimLight = new THREE.DirectionalLight(0xffb77e, 2.0);
+const rimLight = new THREE.DirectionalLight(0xffddd0, 1.15);
 rimLight.position.set(0.025, 0.025, -0.055);
 scene.add(rimLight);
 
@@ -61,6 +73,30 @@ sceneTarget.depthTexture.format = THREE.DepthFormat;
 
 const postScene = new THREE.Scene();
 const postCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+// Share the palette across the volume, slice, and their legend.
+const concentrationStops = [
+  [0, '#471016'],
+  [0.30, '#932D40'],
+  [0.63, '#EB6D6E'],
+  [0.84, '#F6B6A8'],
+  [1, '#EDE8D1']
+];
+const rgbGLSL = hex => 'vec3(' + new THREE.Color(hex).toArray().map(value => value.toFixed(6)).join(',') + ')';
+const concentrationRamp = [
+  'vec3 concentrationColor(float value) {',
+  ...concentrationStops.slice(1).map(([position, hex], i) => {
+    const [prevPosition, prevHex] = concentrationStops[i];
+    return 'if (value <= ' + position.toFixed(2) + ') return mix(' + rgbGLSL(prevHex) + ',' +
+      rgbGLSL(hex) + ', (value-' + prevPosition.toFixed(2) + ')/' + (position-prevPosition).toFixed(2) + ');';
+  }),
+  'return ' + rgbGLSL(concentrationStops.at(-1)[1]) + ';',
+  '}'
+].join('\n');
+wrapper.closest('.viewport-card')?.style.setProperty(
+  '--concentration-ramp',
+  'linear-gradient(90deg, ' + concentrationStops.map(([position, color]) =>
+    color + ' ' + Math.round(position * 100) + '%').join(', ') + ')'
+);
 const volumeMaterial = new THREE.ShaderMaterial({
   depthTest: false,
   depthWrite: false,
@@ -139,20 +175,7 @@ const volumeMaterial = new THREE.ShaderMaterial({
       return dot(weights, max(vec4(c00,c10,c01,c11), vec4(0.0))) / total;
     }
 
-    vec3 concentrationColor(float concentration) {
-      float value = clamp((log(max(concentration, exp(logMinimum))) / log(10.0) - logMinimum) / (logMaximum-logMinimum), 0.0, 1.0);
-      const float cyanMark = 0.20;
-      const float tealMark = 0.55;
-      const float goldMark = 0.82;
-      vec3 deepBlue = vec3(0.025,0.11,0.28);
-      vec3 cyan = vec3(0.08,0.63,0.79);
-      vec3 teal = vec3(0.10,0.68,0.58);
-      vec3 gold = vec3(0.97,0.70,0.28);
-      if (value < cyanMark) return mix(deepBlue,cyan,value/cyanMark);
-      if (value < tealMark) return mix(cyan,teal,(value-cyanMark)/(tealMark-cyanMark));
-      if (value < goldMark) return mix(teal,gold,(value-tealMark)/(goldMark-tealMark));
-      return mix(gold,vec3(0.98,0.88,0.60),(value-goldMark)/(1.0-goldMark));
-    }
+    ${concentrationRamp}
 
     void main() {
       vec4 baseColor = texture2D(sceneColor, vUv);
@@ -198,9 +221,9 @@ const volumeMaterial = new THREE.ShaderMaterial({
             float concentration = concentrationAt(fieldUv);
             if (concentration > 0.0) {
               float normalized = clamp((log(concentration)/log(10.0)-logMinimum)/(logMaximum-logMinimum),0.0,1.0);
-              float opticalDensity = (0.004+0.095*pow(normalized,0.72))*displaySensitivity*cloudOpacity*introductionOpacity;
+              float opticalDensity = (0.002+0.083*pow(normalized,1.15))*displaySensitivity*cloudOpacity*introductionOpacity;
               float alpha = 1.0-exp(-opticalDensity*ds/0.00022);
-              vec3 sampleColor = concentrationColor(concentration);
+              vec3 sampleColor = concentrationColor(normalized);
               if (showContour > 0.5 && previousConcentration < referenceConcentration && concentration >= referenceConcentration) {
                 sampleColor = mix(sampleColor,vec3(0.72,0.98,0.92),0.88);
                 alpha = max(alpha,0.24*cloudOpacity*introductionOpacity);
@@ -212,9 +235,12 @@ const volumeMaterial = new THREE.ShaderMaterial({
           }
         }
       }
-      gl_FragColor = vec4(accumulated.rgb+(1.0-accumulated.a)*baseColor.rgb, accumulated.a+(1.0-accumulated.a)*baseColor.a);
+      float finalAlpha = accumulated.a+(1.0-accumulated.a)*baseColor.a;
+      vec3 finalColor = accumulated.rgb+(1.0-accumulated.a)*baseColor.rgb;
+      gl_FragColor = vec4(finalColor/max(finalAlpha,0.00001), finalAlpha);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
+      gl_FragColor.rgb *= finalAlpha;
     }
   `
 });
@@ -262,16 +288,13 @@ const sliceMaterial = new THREE.ShaderMaterial({
       vec4 w=vec4((1.0-f.x)*(1.0-f.y),f.x*(1.0-f.y),(1.0-f.x)*f.y,f.x*f.y)*vec4(step(0.0,c00),step(0.0,c10),step(0.0,c01),step(0.0,c11));
       float total=dot(w,vec4(1.0));if(total<=0.00001)return 0.0;return dot(w,max(vec4(c00,c10,c01,c11),vec4(0.0)))/total;
     }
-    vec3 colorFor(float c){
-      float v=clamp((log(max(c,exp(logMinimum)))/log(10.0)-logMinimum)/(logMaximum-logMinimum),0.0,1.0);
-      float r=0.20;float o=0.55;float t=0.82;
-      vec3 blue=vec3(0.025,0.11,0.28);vec3 cyan=vec3(0.08,0.63,0.79);vec3 teal=vec3(0.10,0.68,0.58);vec3 gold=vec3(0.97,0.70,0.28);
-      if(v<r)return mix(blue,cyan,v/r);if(v<o)return mix(cyan,teal,(v-r)/(o-r));if(v<t)return mix(teal,gold,(v-o)/(t-o));return mix(gold,vec3(0.98,0.88,0.60),(v-t)/(1.0-t));
-    }
+    ${concentrationRamp}
     void main(){
       float radius=abs(vLocal.x);float axial=vLocal.y;float ellipse=(radius*radius)/(axes.x*axes.x)+(axial*axial)/(axes.y*axes.y);if(ellipse>1.0)discard;
       vec2 uv=vec2(radius/axes.x,(axial+axes.y)/(2.0*axes.y));float c=concentrationAt(uv);if(c<=0.0)discard;
-      float alpha=sliceOpacity*displaySensitivity*(0.28+0.34*clamp((log(max(c,exp(logMinimum)))/log(10.0)-logMinimum)/(logMaximum-logMinimum),0.0,1.0))*introductionOpacity;vec3 color=colorFor(c);
+      float normalized=clamp((log(c)/log(10.0)-logMinimum)/(logMaximum-logMinimum),0.0,1.0);
+      float alpha=sliceOpacity*displaySensitivity*(0.28+0.34*normalized)*introductionOpacity;
+      vec3 color=concentrationColor(normalized);
       if(showContour>0.5&&abs(log(max(c,1e-8)/referenceConcentration))<0.08){color=mix(color,vec3(0.72,0.98,0.92),0.85);alpha=max(alpha,0.88);}
       gl_FragColor=vec4(color,clamp(alpha,0.0,0.95));
       #include <tonemapping_fragment>
@@ -285,14 +308,43 @@ needleRoot.visible = false;
 needleRoot.renderOrder = 2;
 displayGroup.add(needleRoot);
 
-const needleGroup = new THREE.Group();
-needleRoot.add(needleGroup);
-const needleMaterial = new THREE.MeshStandardMaterial({ color: '#cbd7dc', metalness: 0.72, roughness: 0.25, transparent: true });
-const needleShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.00013, 0.00013, 1, 16), needleMaterial);
-const needleHubMaterial = new THREE.MeshStandardMaterial({ color: '#8faab0', metalness: 0.32, roughness: 0.34, transparent: true });
-const needleHub = new THREE.Mesh(new THREE.CylinderGeometry(0.00058, 0.00058, 1, 16), needleHubMaterial);
-const needleTip = new THREE.Mesh(new THREE.ConeGeometry(0.0003, 0.0008, 16), needleMaterial);
-needleGroup.add(needleShaft, needleHub, needleTip);
+const injectorMaterials = [];
+function injectorMaterial(properties, opacity = 1) {
+  const material = new THREE.MeshPhysicalMaterial({
+    roughness: 0.3, ...properties, opacity, transparent: opacity < 1, depthWrite: opacity === 1
+  });
+  injectorMaterials.push({ material, opacity });
+  return material;
+}
+const steel = injectorMaterial({ color: '#b9baba', metalness: 0.7, roughness: 0.23 });
+const burgundy = injectorMaterial({ color: '#74303d', clearcoat: 0.5 });
+const ivory = injectorMaterial({ color: '#dfdeca', clearcoat: 0.45 });
+const glass = injectorMaterial({ color: '#f8e9de', clearcoat: 1, roughness: 0.16 }, 0.46);
+const dose = injectorMaterial({ color: '#d87985', roughness: 0.24 }, 0.82);
+const scaleMarks = injectorMaterial({ color: '#684e51', roughness: 0.7 });
+const needleShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.00009, 0.00009, 1, 12), steel);
+const barrel = new THREE.Group();
+needleRoot.add(needleShaft, barrel);
+function cylinder(part, top, bottom, length, position) {
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(top, bottom, length, 32), part);
+  mesh.position.y = position;
+  barrel.add(mesh);
+}
+cylinder(burgundy, 0.00068, 0.00019, 0.00145, 0.00073);
+cylinder(glass, 0.00086, 0.00086, 0.0063, 0.0044);
+cylinder(dose, 0.00068, 0.00068, 0.0041, 0.00353);
+cylinder(burgundy, 0.00070, 0.00070, 0.00046, 0.00578);
+cylinder(ivory, 0.00140, 0.00132, 0.00045, 0.00756);
+cylinder(ivory, 0.00036, 0.00036, 0.0033, 0.00896);
+cylinder(burgundy, 0.00116, 0.00116, 0.00044, 0.01062);
+for (let i = 0; i < 5; i++) {
+  const tick = new THREE.Mesh(new THREE.BoxGeometry(0.00038, 0.00005, 0.000025), scaleMarks);
+  tick.position.set(0, 0.0025 + i * 0.00068, 0.00086);
+  barrel.add(tick);
+}
+// The injector points to the display-plane sample of the axisymmetric bolus.
+const injectorDirection = new THREE.Vector3(0.80, 0.60, 0);
+needleRoot.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), injectorDirection);
 
 let eyeRoot = null;
 let injectionMarker = null;
@@ -379,65 +431,92 @@ function nodePath(node) {
   return names.join('/');
 }
 
+function addOpticalShading(material, center, span, radius) {
+  material.onBeforeCompile = shader => {
+    shader.uniforms.opticalCenter = { value: center };
+    shader.uniforms.opticalSpan = { value: span };
+    shader.uniforms.opticalRadius = { value: radius };
+    shader.vertexShader = 'varying vec3 opticalPosition;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\nopticalPosition = position;'
+    );
+    shader.fragmentShader = [
+      'varying vec3 opticalPosition;',
+      'uniform float opticalCenter, opticalSpan, opticalRadius;',
+      shader.fragmentShader.replace('#include <color_fragment>', `
+        #include <color_fragment>
+        vec2 opticalUV = vec2((opticalPosition.y - opticalCenter) / opticalSpan,
+                              opticalPosition.x / opticalRadius);
+        float softEdge = smoothstep(0.16, 1.0, length(opticalUV * vec2(0.84, 0.95)));
+        vec2 streak = (opticalUV - vec2(0.36, 0.21)) * vec2(4.7, 1.7);
+        float reflection = exp(-dot(streak, streak));
+        diffuseColor.rgb *= 1.0 - 0.27 * softEdge;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.92, 0.82), reflection * 0.24);
+      `)
+    ].join('\n');
+  };
+}
+
 function styledMaterial(source, path) {
-  const material = source.clone();
-  material.metalness = 0;
-  material.roughness = 0.42;
+  const material = new THREE.MeshPhysicalMaterial({
+    color: source.color, side: source.side, roughness: 0.43
+  });
 
   if (path.includes('Sclera')) {
-    material.color.set('#ded8cb');
-    material.roughness = 0.34;
-    material.clearcoat = 0.18;
+    material.color.set('#dfd9d0');
+    material.roughness = 0.31;
+    material.clearcoat = 0.45;
   } else if (path.includes('Choroid')) {
-    material.color.set('#874b37');
+    material.color.set('#574851');
     material.roughness = 0.52;
   } else if (path.includes('RetinalVessels') || /\/(Artery|Vein)_/.test(path)) {
-    material.color.set(path.includes('Vein_') ? '#627d91' : '#a9473d');
+    material.color.set(path.includes('Vein_') ? '#6c7775' : '#965161');
     material.roughness = 0.36;
   } else if (path.includes('Retina')) {
-    material.color.set('#bc684a');
-    material.roughness = 0.46;
-    material.clearcoat = 0.12;
+    material.color.set('#c57b90');
+    material.roughness = 0.43;
+    material.clearcoat = 0.35;
+    material.clearcoatRoughness = 0.34;
   } else if (path.includes('Cornea')) {
-    material.color.set('#9bc9c7');
+    material.color.set('#8da58e');
     material.transparent = true;
-    material.opacity = 0.28;
+    material.opacity = 0.60;
     material.depthWrite = false;
     material.side = THREE.DoubleSide;
-    material.roughness = 0.12;
+    material.roughness = 0.19;
     material.clearcoat = 1;
-    material.clearcoatRoughness = 0.08;
-    material.transmission = 0.18;
+    material.clearcoatRoughness = 0.14;
+    addOpticalShading(material, 0.0123, 0.00195, 0.0061);
   } else if (path.includes('Lens')) {
-    material.color.set('#c6d9cd');
+    material.color.set('#a4b298');
     material.transparent = true;
-    material.opacity = 0.68;
+    material.opacity = 0.88;
     material.depthWrite = false;
     material.roughness = 0.16;
     material.clearcoat = 0.85;
-    material.clearcoatRoughness = 0.1;
-    material.transmission = 0.12;
+    material.clearcoatRoughness = 0.13;
+    addOpticalShading(material, 0, 0.00195, 0.0047);
   } else if (path.includes('Iris')) {
-    material.color.set(path.includes('IrisRadial_') ? '#d5ad72' : '#906447');
-    material.roughness = 0.58;
+    material.color.set(path.includes('IrisRadial_') ? '#787e76' : '#424542');
+    material.roughness = 0.61;
   } else if (path.includes('CiliaryBody')) {
-    material.color.set('#78565a');
+    material.color.set('#6a4b54');
     material.roughness = 0.58;
   } else if (path.includes('Zonule_')) {
     material.color.set('#c8b58f');
     material.roughness = 0.62;
   } else if (path.includes('Macula')) {
-    material.color.set('#d69748');
+    material.color.set('#e1aa9b');
     material.roughness = 0.45;
   } else if (path.includes('Fovea')) {
-    material.color.set('#803f36');
+    material.color.set('#784753');
     material.roughness = 0.4;
   } else if (path.includes('OpticDisc')) {
-    material.color.set('#d8b962');
+    material.color.set('#d7aaa0');
     material.roughness = 0.48;
   } else if (path.includes('OpticNerve')) {
-    material.color.set('#cbbd9e');
-    material.roughness = 0.52;
+    material.color.set('#dbd2c7');
+    material.roughness = 0.34;
+    material.clearcoat = 0.25;
   }
 
   material.needsUpdate = true;
@@ -592,33 +671,30 @@ window.updateEyeParameters = (params, time = 0) => {
 };
 
 function updateInjectionNeedle(params, time) {
-  const injectionX = EQUATORIAL_B * params.rho * 0.001;
-  const injectionY = params.a * params.q * 0.001;
-  const surfaceX = EQUATORIAL_B * Math.sqrt(Math.max(0.05, 1 - params.q * params.q)) * 0.001;
-  const shaftLength = Math.max(0.004, surfaceX - injectionX + 0.004);
-  const alongPositiveX = new THREE.Quaternion().setFromUnitVectors(
-    new THREE.Vector3(0, 1, 0),
-    new THREE.Vector3(1, 0, 0)
-  );
-  const intoVitreous = new THREE.Quaternion().setFromUnitVectors(
-    new THREE.Vector3(0, 1, 0),
-    new THREE.Vector3(-1, 0, 0)
-  );
+  const b = EQUATORIAL_B * 0.001;
+  const a = params.a * 0.001;
+  const x = b * params.rho;
+  const y = a * params.q;
+  const dx = injectorDirection.x / b;
+  const dy = injectorDirection.y / a;
+  const quadratic = dx * dx + dy * dy;
+  const projection = params.rho * dx + params.q * dy;
+  const distanceToSurface = (Math.sqrt(projection ** 2 +
+    quadratic * (1 - params.rho ** 2 - params.q ** 2)) - projection) / quadratic;
+  const shaftLength = distanceToSurface + 0.0008;
 
-  needleRoot.position.set(injectionX, injectionY, 0);
+  needleRoot.position.set(x, y, 0);
   needleShaft.scale.y = shaftLength;
-  needleShaft.position.set(shaftLength * 0.5, 0, 0);
-  needleShaft.quaternion.copy(alongPositiveX);
-  needleHub.scale.y = 0.0035;
-  needleHub.position.set(shaftLength - 0.0015, 0, 0);
-  needleHub.quaternion.copy(alongPositiveX);
-  needleTip.position.set(0.0004, 0, 0);
-  needleTip.quaternion.copy(intoVitreous);
+  needleShaft.position.y = shaftLength * 0.5;
+  barrel.position.y = shaftLength;
 
   const needleOpacity = Math.max(0, Math.min(1, 1 - time / 0.5));
   needleRoot.visible = showInjectionNeedle && needleOpacity > 0;
-  needleMaterial.opacity = needleOpacity;
-  needleHubMaterial.opacity = needleOpacity;
+  for (const { material, opacity } of injectorMaterials) {
+    material.opacity = opacity * needleOpacity;
+    material.transparent = material.opacity < 1;
+    material.depthWrite = !material.transparent;
+  }
 }
 
 document.getElementById('show-injection-needle')?.addEventListener('change', event => {
@@ -628,22 +704,27 @@ document.getElementById('show-injection-needle')?.addEventListener('change', eve
 
 window.setEyeField = setField;
 window.resetEyeView = () => {
-  resetCameraPosition.set(0, 0.008, 0.072);
-  resetCameraTarget.set(0, 0, 0);
+  frameEye();
   resetCameraStart.copy(camera.position);
   resetTargetStart.copy(controls.target);
   cameraResetProgress = 0;
 };
 
 new ResizeObserver(() => {
-  const width = Math.max(1, wrapper.clientWidth);
-  const height = Math.max(1, wrapper.clientHeight);
+  const { clientWidth: width, clientHeight: height } = wrapper;
+  if (!width || !height) return;
+  const atDefaultView = camera.position.distanceToSquared(resetCameraPosition) < 1e-9;
   renderer.setSize(width, height, false);
   camera.aspect = width / height;
+  frameEye();
+  if (atDefaultView) camera.position.copy(resetCameraPosition);
   camera.updateProjectionMatrix();
 }).observe(wrapper);
 
 function animate() {
+  requestAnimationFrame(animate);
+  const { clientWidth: width, clientHeight: height } = wrapper;
+  if (!width || !height) return;
   controls.update();
   if (cameraResetProgress < 1) {
     cameraResetProgress = Math.min(1, cameraResetProgress + 0.055);
@@ -664,8 +745,6 @@ function animate() {
       window.dispatchEvent(new Event('ocudose-intro-complete'));
     }
   }
-  const width = Math.max(1, wrapper.clientWidth);
-  const height = Math.max(1, wrapper.clientHeight);
   if (sceneTarget.width !== Math.floor(width * renderer.getPixelRatio()) || sceneTarget.height !== Math.floor(height * renderer.getPixelRatio())) {
     sceneTarget.setSize(Math.floor(width * renderer.getPixelRatio()), Math.floor(height * renderer.getPixelRatio()));
   }
@@ -682,7 +761,6 @@ function animate() {
   const cloudVisible = fieldMode !== 'slice';
   volumeMaterial.uniforms.renderCloud.value = cloudVisible ? 1 : 0;
   renderer.render(postScene, postCamera);
-  requestAnimationFrame(animate);
 }
 
 window.startEyeIntroduction = () => {
@@ -728,7 +806,10 @@ window.setFieldMode = mode => {
   });
   updateFieldMode();
 };
-window.setHalfEyeClip = enabled => { halfEyeClip = Boolean(enabled); volumeMaterial.uniforms.halfEyeClip.value = halfEyeClip ? 1 : 0; if (slicePlane) slicePlane.visible = true; };
+window.setHalfEyeClip = enabled => {
+  halfEyeClip = Boolean(enabled);
+  volumeMaterial.uniforms.halfEyeClip.value = halfEyeClip ? 1 : 0;
+};
 window.setCrefContour = enabled => { volumeMaterial.uniforms.showContour.value = sliceMaterial.uniforms.showContour.value = enabled ? 1 : 0; };
 
 loadEye();

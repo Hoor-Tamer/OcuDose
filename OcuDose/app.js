@@ -1328,7 +1328,7 @@ function redrawAllStoryCanvases() {
     let autoSolveTimer = null;
 
     let simTime = 0.0;
-    let simPlaying = true;
+    let simPlaying = false;
     let slice3D = true;
     let lastStoryDay = -1;
 
@@ -1342,10 +1342,10 @@ function redrawAllStoryCanvases() {
     let lastMouse = { x: 0, y: 0 };
     window.addEventListener('ocudose-intro-complete', () => {
       if (!femResult) return;
-      simPlaying = true;
+      simPlaying = false;
       const playButton = document.getElementById('btn-play-pause');
       playButton.disabled = false;
-      playButton.textContent = 'Pause';
+      playButton.textContent = 'Play';
     });
 
     function solvePDE() {

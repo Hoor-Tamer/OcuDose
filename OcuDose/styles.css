@@ -1010,12 +1010,18 @@
     .canvas-3d-wrap {
       position: relative;
       width: 100%;
-      height: 330px;
+      height: clamp(350px, 34vw, 410px);
       overflow: hidden;
       background:
-        radial-gradient(ellipse at 48% 48%, rgba(39, 91, 80, 0.36) 0%, rgba(15, 35, 32, 0.12) 48%, transparent 72%),
-        linear-gradient(135deg, #1C0C13 0%, #28141C 54%, #33212A 100%);
+        radial-gradient(ellipse at 56% 45%, #fffaf3 8%, transparent 72%),
+        linear-gradient(145deg, #f4dedc, #f8ede2 70%, #ead2d1);
       cursor: grab;
+    }
+
+    [data-theme="dark"] .canvas-3d-wrap {
+      background:
+        radial-gradient(ellipse at 56% 45%, #563642 0%, transparent 74%),
+        linear-gradient(145deg, #1c0c13, #2a1820);
     }
 
     [data-theme="dark"] .legend-overlay {
@@ -1029,7 +1035,7 @@
 
     .legend-overlay {
       display: grid;
-      grid-template-columns: minmax(180px, 250px) auto minmax(150px, 1fr);
+      grid-template-columns: minmax(145px, 225px) minmax(0, 1fr);
       align-items: center;
       gap: 14px;
       min-width: 0;
@@ -1043,12 +1049,10 @@
     .legend-scale strong { display: block; margin-bottom: 3px; font-size: 10px; }
     .legend-scale .field-gradient-bar { height: 6px; }
     .legend-markers { display: flex; flex-wrap: wrap; gap: 8px 12px; color: var(--text-muted); }
-    .legend-markers > span { white-space: nowrap; }
-    .legend-note { color: var(--text-muted); line-height: 1.35; }
+    .legend-note { grid-column: 1 / -1; color: var(--text-muted); line-height: 1.35; }
 
     @media (max-width: 720px) {
-      .legend-overlay { grid-template-columns: minmax(145px, 1fr) auto; gap: 8px 12px; }
-      .legend-note { grid-column: 1 / -1; }
+      .legend-overlay { grid-template-columns: minmax(0, 1fr); gap: 8px; }
     }
 
     .legend-dot {
@@ -1063,7 +1067,7 @@
       width: 100%;
       height: 8px;
       border-radius: 999px;
-      background: linear-gradient(90deg, #081a2c 0%, #168eb0 20%, #1eaa99 55%, #f2b84f 82%, #ffdf9b 100%);
+      background: var(--concentration-ramp, linear-gradient(90deg, #471016, #eb6d6e, #ede8d1));
     }
 
     .field-gradient-labels {
@@ -1138,10 +1142,10 @@
     .injection-intro-label {
       position: absolute;
       top: 12px;
-      left: 12px;
+      right: 12px;
       z-index: 2;
       padding: 6px 9px;
-      border: 1px solid rgba(190, 222, 213, 0.24);
+      border: 1px solid rgba(242, 220, 217, 0.28);
       border-radius: 999px;
       background: rgba(28, 12, 19, 0.72);
       color: #F2DCD9;

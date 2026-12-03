@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OcuDose</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=poster-eye">
 </head>
 <body>
   <div class="app-shell">
@@ -823,7 +823,7 @@
                     </div>
                   </div>
                   <div class="legend-markers">
-                    <span><i class="legend-dot" style="background:#cbd7dc;"></i>One representative injection cue · the axisymmetric FEM source revolves as a ring</span>
+                    <span><i class="legend-dot" style="background:#9F4149;"></i>Illustrative injector · the axisymmetric model averages the dose around the axis</span>
                     <span class="contour-legend-item" id="contour-legend-item"><i class="legend-dot" style="background:#a9e8e1;"></i>C<sub>ref</sub> concentration contour</span>
                   </div>
                     <small class="legend-note">The displayed field, slice, and curves use the same loaded FEM run. Half-eye clipping affects display only. The solve uses a full spheroid and does not subtract the anatomical lens.</small>
@@ -1101,8 +1101,8 @@
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
   </script>
-  <script src="app.js"></script>
-  <script type="module" src="eye3d.js"></script>
+  <script src="app.js?v=poster-eye"></script>
+  <script type="module" src="eye3d.js?v=poster-eye"></script>
   <script type="module" src="../ML_Integration/web/solver-panel.js"></script>
 </body>
 </html>
