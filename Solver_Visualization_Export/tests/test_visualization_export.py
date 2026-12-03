@@ -61,8 +61,8 @@ class ExportChecks(unittest.TestCase):
    self.assertEqual(m['snapshot_times_days'],[0,.1]);self.assertEqual(m['metrics']['status'],'censored')
  def test_original_notebook_cells_preserved(self):
   # Original content is a byte-identical data copy; extra cells only in the new notebook.
-  new=json.loads((ROOT/'PDE_solver_with_visualization_exports.ipynb').read_text())
-  original=json.loads((ROOT/'data/PDE_solver_and_dataset_original.ipynb').read_text())
+  new=json.loads((ROOT/'PDE_solver_with_visualization_exports.ipynb').read_text(encoding='utf-8'))
+  original=json.loads((ROOT/'data/PDE_solver_and_dataset_original.ipynb').read_text(encoding='utf-8'))
   self.assertEqual(new['cells'][0],original['cells'][0]);self.assertEqual(new['cells'][2:len(original['cells'])+1],original['cells'][1:])
 
 if __name__=='__main__':unittest.main()
