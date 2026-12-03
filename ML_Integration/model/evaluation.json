@@ -1,0 +1,63 @@
+{
+  "selected_model": "GPR",
+  "model_cv": [
+    {
+      "model": "Ridge",
+      "parameters": "{\"degree\": 2, \"alpha\": 0.001}",
+      "cv_mae_days": 0.14824064553421695,
+      "fold_1_mae_days": 0.13814650403853385,
+      "fold_2_mae_days": 0.16377222604857605,
+      "fold_3_mae_days": 0.15014005493758206,
+      "fold_4_mae_days": 0.13707545018650885,
+      "fold_5_mae_days": 0.15206899245988387
+    },
+    {
+      "model": "GPR",
+      "parameters": "{\"kernel\": \"ARD Matern 5/2\", \"alpha\": 1e-08}",
+      "cv_mae_days": 0.013377232569801353,
+      "fold_1_mae_days": 0.012837829009636526,
+      "fold_2_mae_days": 0.014132103666366237,
+      "fold_3_mae_days": 0.013582152227959953,
+      "fold_4_mae_days": 0.0138553475914176,
+      "fold_5_mae_days": 0.012478730353626455
+    },
+    {
+      "model": "XGBoost",
+      "parameters": "{\"max_depth\": 2, \"n_estimators\": 437, \"learning_rate\": 0.0678}",
+      "cv_mae_days": 1.2428908598913575,
+      "fold_1_mae_days": 1.2339673100494386,
+      "fold_2_mae_days": 1.3510449881011959,
+      "fold_3_mae_days": 1.1625199136688233,
+      "fold_4_mae_days": 1.1805329136596678,
+      "fold_5_mae_days": 1.2863891739776616
+    }
+  ],
+  "test": {
+    "mae_days": 0.013327917607470994,
+    "rmse_days": 0.01760801525401646,
+    "p95_absolute_error_days": 0.03463272008449606,
+    "r2": 0.9999986442492779
+  },
+  "well_mixed_test": {
+    "mae_days": 62.50681571999999,
+    "rmse_days": 64.29749023416022,
+    "p95_absolute_error_days": 90.02112314999998,
+    "r2": -17.07786234744321
+  },
+  "development_cases": 800,
+  "test_cases": 200,
+  "seed": 42,
+  "fit_seconds": 17.771325600002456,
+  "median_warmed_single_case_inference_ms": 0.6593500002054498,
+  "supplied_pde_median_seconds": 2.686016,
+  "data_sha256": "ee759d181eb79aafa9d85c345d19e7cde43f49d31c0eb7b744e3a0273d9be5cb",
+  "archive_sha256": "726be607ed58fecc43dd16665146573b36fcb1ea493f0e8ad23fa46ce869b3f2",
+  "versions": {
+    "python": "3.13.0",
+    "numpy": "2.2.6",
+    "scipy": "1.17.1",
+    "scikit_learn": "1.9.1",
+    "xgboost": "3.4.1",
+    "joblib": "1.6.0"
+  }
+}

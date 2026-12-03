@@ -50,6 +50,18 @@
             </span>
           </button>
 
+          <button class="rail-btn" id="rail-ml" onclick="switchTab('ml')" role="tab" aria-selected="false" aria-controls="tab-ml">
+            <span class="rail-icon-box" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 3v18h18M6 16l4-6 4 3 6-8"/>
+              </svg>
+            </span>
+            <span class="rail-text">
+              <span class="rail-title" style="display:block;">3. ML Solver</span>
+              <span class="rail-sub">Exposure &amp; PDE comparison</span>
+            </span>
+          </button>
+
           <button class="rail-btn" id="rail-simulator" onclick="switchTab('simulator')" role="tab" aria-selected="false">
             <span class="rail-icon-box">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -59,7 +71,7 @@
               </svg>
             </span>
             <span class="rail-text">
-              <span class="rail-title" style="display:block;">3. 3D Eye &amp; PDE Lab</span>
+              <span class="rail-title" style="display:block;">4. 3D Eye &amp; PDE Lab</span>
               <span class="rail-sub">Interactive Spread Model</span>
             </span>
           </button>
@@ -73,7 +85,7 @@
               </svg>
             </span>
             <span class="rail-text">
-              <span class="rail-title" style="display:block;">4. Literature &amp; Results</span>
+              <span class="rail-title" style="display:block;">5. Literature &amp; Results</span>
               <span class="rail-sub">Study Review &amp; Benchmarks</span>
             </span>
           </button>
@@ -90,8 +102,9 @@
         <div class="mob-tabs">
           <button class="mob-btn active" id="mob-story" onclick="switchTab('story')">1. Story</button>
           <button class="mob-btn" id="mob-math" onclick="switchTab('math')">2. Equations</button>
-          <button class="mob-btn" id="mob-simulator" onclick="switchTab('simulator')">3. 3D Lab</button>
-          <button class="mob-btn" id="mob-literature" onclick="switchTab('literature')">4. Literature</button>
+          <button class="mob-btn" id="mob-ml" onclick="switchTab('ml')" aria-controls="tab-ml">3. ML Solver</button>
+          <button class="mob-btn" id="mob-simulator" onclick="switchTab('simulator')">4. 3D Lab</button>
+          <button class="mob-btn" id="mob-literature" onclick="switchTab('literature')">5. Literature</button>
         </div>
       </div>
 
@@ -625,8 +638,13 @@
         </section>
 
         <!-- =================================================================
-             TAB 3: 3D EYE & LIVE PDE SIMULATOR
+             TAB 3: ML SOLVER
              ================================================================= -->
+        <section id="tab-ml" class="tab-panel" role="tabpanel" aria-labelledby="rail-ml">
+          <ocudose-ml-solver endpoint="/api/ml-solver"></ocudose-ml-solver>
+        </section>
+
+        <!-- TAB 4: 3D EYE & LIVE PDE SIMULATOR -->
         <section id="tab-simulator" class="tab-panel">
           <div class="card sim-header">
             <div>
@@ -916,7 +934,7 @@
         </section>
 
         <!-- =================================================================
-             TAB 4: LITERATURE & RESULTS COMPARISON
+             TAB 5: LITERATURE & RESULTS COMPARISON
              ================================================================= -->
         <section id="tab-literature" class="tab-panel">
           <div class="card" style="margin-bottom: 20px;">
@@ -1085,5 +1103,6 @@
   </script>
   <script src="app.js"></script>
   <script type="module" src="eye3d.js"></script>
+  <script type="module" src="../ML_Integration/web/solver-panel.js"></script>
 </body>
 </html>

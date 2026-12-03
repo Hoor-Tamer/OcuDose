@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 import threading
 import traceback
+from urllib.parse import urlsplit
 
 import numpy as np
 
@@ -17,6 +18,7 @@ from pde_solver import BASELINE, FIXED, RANGES, simulate, well_mixed
 from visualization_export import P1Sampler, validate_inputs
 
 SOLVE_LOCK = threading.Lock()
+ML_ROUTE = "/api/ml-solver"
 GRID_NR = 42
 GRID_NZ = 50
 SOLVER_SETTINGS = {
@@ -116,7 +118,16 @@ class OcuDoseHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(WORKSPACE), **kwargs)
 
+    def do_GET(self):
+        if urlsplit(self.path).path == ML_ROUTE:
+            self.send_json(200, self.server.ml_protocol)
+        else:
+            super().do_GET()
+
     def do_POST(self):
+        if self.path == ML_ROUTE:
+            self.solve_ml()
+            return
         if self.path != "/api/solve":
             self.send_error(404)
             return
@@ -138,6 +149,34 @@ class OcuDoseHandler(SimpleHTTPRequestHandler):
         finally:
             SOLVE_LOCK.release()
 
+    def solve_ml(self):
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= 4096:
+                raise ValueError("Invalid request body size.")
+            payload = json.loads(self.rfile.read(length))
+            if (not isinstance(payload, dict) or payload.get("mode") not in ("predict", "compare")
+                    or not isinstance(payload.get("inputs"), dict)):
+                raise ValueError("Provide inputs and select predict or compare.")
+            inputs = payload["inputs"]
+            if any(type(value) not in (int, float) for value in inputs.values()):
+                raise ValueError("Parameter values must be numbers.")
+            run_pde = payload["mode"] == "compare"
+            if run_pde and not SOLVE_LOCK.acquire(blocking=False):
+                self.send_json(409, {"error": "A PDE solve is already running."})
+                return
+            try:
+                result = self.server.ml_compare(self.server.ml_predictor, inputs, run_pde)
+            finally:
+                if run_pde:
+                    SOLVE_LOCK.release()
+            self.send_json(200, result)
+        except (TypeError, ValueError, OverflowError) as error:
+            self.send_json(400, {"error": str(error)})
+        except Exception:
+            traceback.print_exc()
+            self.send_json(500, {"error": "The solver could not complete this request."})
+
     def send_json(self, status: int, payload: dict):
         body = json.dumps(payload, allow_nan=False).encode("utf-8")
         self.send_response(status)
@@ -148,13 +187,25 @@ class OcuDoseHandler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
 
+def main():
+    import argparse
+    from threadpoolctl import threadpool_limits
+
+    sys.path.insert(0, str(WORKSPACE / "ML_Integration"))
+    from server import compare, load_service
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=8000)
+    args = parser.parse_args()
+    with threadpool_limits(limits=1), ThreadingHTTPServer(("127.0.0.1", args.port), OcuDoseHandler) as server:
+        server.ml_predictor, server.ml_protocol = load_service()
+        server.ml_compare = compare
+        print(f"OcuDose available at http://127.0.0.1:{server.server_port}/OcuDose/", flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            print("\nStopping OcuDose server.")
+
+
 if __name__ == "__main__":
-    server = ThreadingHTTPServer(("127.0.0.1", 8000), OcuDoseHandler)
-    print("OcuDose available at http://127.0.0.1:8000/OcuDose/")
-    print("Press Ctrl+C to stop the local server.")
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        print("\nStopping OcuDose server.")
-    finally:
-        server.server_close()
+    main()

@@ -28,6 +28,7 @@ As you explore, you can compare Mohsen’s distorted and clear vision, see how r
 | --- | --- |
 | **Mohsen’s story** | Eight illustrated scenes about central vision, retinal fluid, and treatment. |
 | **Equations and symbols** | The transport model, its parameters, and the ideas behind the equations. |
+| **ML solver** | Predict exposure and compare it with a live PDE calculation for the same inputs. |
 | **3D eye and simulator** | Interactive views of drug distribution and exposure over time. |
 | **Literature and results** | A guided look at published benchmarks and model outputs. |
 
@@ -37,22 +38,18 @@ The experience also includes interactive anatomy and treatment views, patient-sp
 
 The FEM solver needs NumPy and SciPy. The 3D viewer loads Three.js from jsDelivr, so the browser needs internet access for the viewer modules.
 
-From the workspace root, install the solver requirements once:
+From the repository root, install the PDE and ML dependencies with Python 3.13:
 
-```powershell
-cd OcuDose
-py -m pip install -r ..\Solver_Visualization_Export\requirements.txt
-```
-
-Start the local app and solver API:
-
-```powershell
-py pde_server.py
+```sh
+python -m pip install -r ML_Integration/requirements.txt
+python OcuDose/pde_server.py
 ```
 
 Open `http://127.0.0.1:8000/OcuDose/`. Adjust the six study parameters; **Recalculate on changes** runs the supplied axisymmetric FEM solver after a short pause. Turn it off to compare settings before selecting **Run scenario** manually. The anatomy updates as you adjust inputs, and the concentration field, profile and results update from the matching FEM run. Stop the local server with Ctrl+C.
 
-The solver uses a 0.40 mm mesh, 0.05 day time step, and continues in 60-day blocks up to 480 days. These are interactive settings, not the package's 0.20 mm / 0.025 day production export settings. The UI reports the settings, mass-balance diagnostic, and whether the result was resolved or censored.
+Select **3. ML Solver** to predict exposure duration or compare it with a live PDE run. The comparison uses the 0.20 mm mesh and 0.025 day step used to generate the ML training labels. The 3D Lab uses its interactive settings described below.
+
+The 3D Lab uses a 0.40 mm mesh and 0.05 day time step and continues in 60-day blocks up to 480 days. The UI reports these settings, the mass-balance diagnostic, and whether the result was resolved or censored.
 
 The FEM domain remains the full spheroid; the pre-cut half-eye is display geometry only. The anatomical lens is not subtracted from the FEM domain, and the numerical exposure target is the on-axis posterior proxy rather than the off-axis anatomical macula. The model is illustrative, not patient-specific or clinically validated.
 
