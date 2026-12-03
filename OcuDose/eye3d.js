@@ -14,10 +14,10 @@ renderer.setSize(wrapper.clientWidth, wrapper.clientHeight, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
-renderer.setClearColor('#07110F', 1);
+renderer.setClearColor('#1C0C13', 1);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#07110F');
+scene.background = new THREE.Color('#1C0C13');
 const camera = new THREE.PerspectiveCamera(38, wrapper.clientWidth / wrapper.clientHeight, 0.001, 2);
 camera.position.set(0, 0.008, 0.072);
 const controls = new OrbitControls(camera, canvas);

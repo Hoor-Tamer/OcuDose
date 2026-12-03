@@ -68,7 +68,7 @@ function drawMohsenMorning() {
   const tableY = h - 170;
 
   // === BACKGROUND ===
-  ctx.fillStyle = isDark ? '#111A18' : '#FAF6EE';
+  ctx.fillStyle = isDark ? '#25141C' : '#FFF6EB';
   ctx.fillRect(0, 0, w, h);
 
   // Window frame (top-left)
@@ -215,14 +215,14 @@ function drawMohsenMorning() {
   // === RIGHT SIDE: ENLARGED NEWSPAPER FIELD ===
   const px = w - 240, py = 65, pw = 220, ph = h - 130;
   ctx.fillStyle = isDark ? '#162421' : '#FFFFFF';
-  ctx.strokeStyle = isDark ? '#2E4742' : '#253736';
+  ctx.strokeStyle = isDark ? '#2E4742' : '#4A1117';
   ctx.lineWidth = 2.5;
   ctx.beginPath();
   ctx.roundRect(px, py, pw, ph, 12);
   ctx.fill(); ctx.stroke();
 
   // Header bar
-  ctx.fillStyle = isDark ? '#213833' : '#253736';
+  ctx.fillStyle = isDark ? '#213833' : '#4A1117';
   ctx.beginPath();
   ctx.roundRect(px + 8, py + 10, pw - 16, 22, 5);
   ctx.fill();
@@ -240,7 +240,7 @@ function drawMohsenMorning() {
   lineYStarts.forEach(ly => {
     const yPos = py + ly;
     if (mohsenView === 'amd' && ly >= 90 && ly <= 174) {
-      ctx.strokeStyle = '#C8583F';
+      ctx.strokeStyle = '#86333B';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(px + 14, yPos);
@@ -270,12 +270,12 @@ function drawMohsenMorning() {
     ctx.arc(scX, scY, 62, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#C8583F';
+    ctx.fillStyle = '#86333B';
     ctx.font = 'bold 10px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('Central Scotoma (AMD)', px + pw / 2, py + ph - 16);
   } else {
-    ctx.fillStyle = isDark ? '#5EBBA9' : '#2E6F65';
+    ctx.fillStyle = isDark ? '#E6A4A5' : '#813840';
     ctx.font = 'bold 10px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('Crisp, Clear Vision', px + pw / 2, py + ph - 16);
@@ -293,7 +293,7 @@ function drawBullseye() {
   const isDark = (currentTheme === 'dark');
 
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = isDark ? '#0C1816' : '#F2F8F5';
+  ctx.fillStyle = isDark ? '#0C1816' : '#FFF5F0';
   ctx.fillRect(0, 0, w, h);
 
   const cx = w / 2, cy = h / 2;
@@ -314,8 +314,8 @@ function drawBullseye() {
 
   // Macular Bullseye (1.5 mm target)
   const isMac = (focusMode === 'macula');
-  ctx.fillStyle = isMac ? '#E06D53' : (isDark ? '#2C4942' : '#B8CFC8');
-  ctx.strokeStyle = isMac ? '#C8583F' : (isDark ? '#42665E' : '#9EB5AE');
+  ctx.fillStyle = isMac ? '#9F4149' : (isDark ? '#2C4942' : '#B8CFC8');
+  ctx.strokeStyle = isMac ? '#86333B' : (isDark ? '#42665E' : '#9EB5AE');
   ctx.lineWidth = isMac ? 3.5 : 2;
   ctx.beginPath();
   ctx.arc(cx, cy, 32, 0, Math.PI * 2);
@@ -328,13 +328,13 @@ function drawBullseye() {
   ctx.fill();
 
   // Labeled dimension calls
-  ctx.fillStyle = isDark ? '#E6EFEB' : '#1F3231';
+  ctx.fillStyle = isDark ? '#F9EBE6' : '#351319';
   ctx.font = 'bold 12px sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('1.5 mm Macula Target (\u0393_mac)', cx, cy + 54);
 
   ctx.font = '11px sans-serif';
-  ctx.fillStyle = isDark ? '#8FA6A2' : '#526A67';
+  ctx.fillStyle = isDark ? '#D6B6B8' : '#6E4F51';
   ctx.fillText('90% of Sharp Central Vision Resides in This Circle', cx, cy + 70);
   ctx.fillText('Peripheral Retina (~1,000 mm\u00B2 ambient field)', cx, cy - 120);
 }
@@ -350,7 +350,7 @@ function drawAmsler() {
   const isDark = (currentTheme === 'dark');
 
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = isDark ? '#0F1715' : '#FFFDF8';
+  ctx.fillStyle = isDark ? '#0F1715' : '#FFFCF8';
   ctx.fillRect(0, 0, w, h);
 
   const cx = w / 2, cy = h / 2;
@@ -388,7 +388,7 @@ function drawAmsler() {
   }
 
   // Central fixation target
-  ctx.fillStyle = '#E06D53';
+  ctx.fillStyle = '#9F4149';
   ctx.beginPath();
   ctx.arc(cx, cy, 6, 0, Math.PI * 2);
   ctx.fill();
@@ -405,7 +405,7 @@ function drawOCT() {
   const isDark = (currentTheme === 'dark');
 
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = isDark ? '#0A1312' : '#F4FAF7';
+  ctx.fillStyle = isDark ? '#1C0C13' : '#F4FAF7';
   ctx.fillRect(0, 0, w, h);
 
   // Choroid / Sclera Base Layer
@@ -418,7 +418,7 @@ function drawOCT() {
 
   // Neurosensory Retina Contour
   ctx.fillStyle = isDark ? 'rgba(70, 140, 130, 0.42)' : 'rgba(165, 205, 195, 0.55)';
-  ctx.strokeStyle = isDark ? '#5EBBA9' : '#2E6F65';
+  ctx.strokeStyle = isDark ? '#E6A4A5' : '#813840';
   ctx.lineWidth = 2.4;
   ctx.beginPath();
   ctx.moveTo(0, h - 180);
@@ -438,8 +438,8 @@ function drawOCT() {
 
   // Subretinal fluid dome
   if (octMode === 'leak') {
-    ctx.fillStyle = isDark ? '#060B0A' : '#FFFFFF';
-    ctx.strokeStyle = '#E06D53';
+    ctx.fillStyle = isDark ? '#11060A' : '#FFFFFF';
+    ctx.strokeStyle = '#9F4149';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(w / 2 - 120, h - 90);
@@ -447,19 +447,19 @@ function drawOCT() {
     ctx.closePath();
     ctx.fill(); ctx.stroke();
 
-    ctx.fillStyle = '#E06D53';
+    ctx.fillStyle = '#9F4149';
     ctx.font = 'bold 12px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('Trapped Subretinal Fluid Dome (Edema)', w / 2, h - 90 - blisterH * 0.45);
   } else {
-    ctx.fillStyle = isDark ? '#5EBBA9' : '#2E6F65';
+    ctx.fillStyle = isDark ? '#E6A4A5' : '#813840';
     ctx.font = 'bold 12px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('Normal Smooth Foveal Depression', w / 2, h - 130);
   }
 
   // Dimension scale bar label
-  ctx.fillStyle = isDark ? '#8FA6A2' : '#526A67';
+  ctx.fillStyle = isDark ? '#D6B6B8' : '#6E4F51';
   ctx.font = '11px monospace';
   ctx.textAlign = 'left';
   ctx.fillText('Infrared OCT Scan \u2022 CST = ' + (octMode === 'leak' ? '540 \u00B5m (Edema)' : '240 \u00B5m (Normal)'), 24, 32);
@@ -487,36 +487,36 @@ function drawTwoPatients() {
   const isDark = (currentTheme === 'dark');
 
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = isDark ? '#101B19' : '#FAF6EE';
+  ctx.fillStyle = isDark ? '#101B19' : '#FFF6EB';
   ctx.fillRect(0, 0, w, h);
 
   // Patient A: Mohsen
   const aX = w * 0.28;
-  ctx.fillStyle = patientHighlight === 'mohsen' ? (isDark ? '#1C2E2A' : '#DCEAE5') : (isDark ? '#152220' : '#EFEAE0');
+  ctx.fillStyle = patientHighlight === 'mohsen' ? (isDark ? '#1C2E2A' : '#F3E8E2') : (isDark ? '#2A1820' : '#F1E7DF');
   ctx.beginPath(); ctx.roundRect(aX - 120, 30, 240, h - 60, 18); ctx.fill();
-  ctx.strokeStyle = patientHighlight === 'mohsen' ? '#2E6F65' : 'transparent'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.strokeStyle = patientHighlight === 'mohsen' ? '#813840' : 'transparent'; ctx.lineWidth = 2.5; ctx.stroke();
 
-  ctx.fillStyle = isDark ? '#EBF1EF' : '#213635';
+  ctx.fillStyle = isDark ? '#F9EBE6' : '#41232B';
   ctx.font = 'bold 15px Georgia, serif'; ctx.textAlign = 'center';
   ctx.fillText('Mohsen', aX, 65);
-  ctx.font = 'bold 2rem ui-monospace, monospace'; ctx.fillStyle = '#2E6F65';
+  ctx.font = 'bold 2rem ui-monospace, monospace'; ctx.fillStyle = '#813840';
   ctx.fillText('36 Days', aX, 130);
-  ctx.font = '12px sans-serif'; ctx.fillStyle = isDark ? '#8FA6A2' : '#526A67';
+  ctx.font = '12px sans-serif'; ctx.fillStyle = isDark ? '#D6B6B8' : '#6E4F51';
   ctx.fillText('Dense Gel \u2022 Natural Lens', aX, 165);
   ctx.fillText('Washout Retarded', aX, 185);
 
   // Patient B: Neighbor
   const bX = w * 0.72;
-  ctx.fillStyle = patientHighlight === 'neighbor' ? (isDark ? '#2D1F1C' : '#FBE7E2') : (isDark ? '#152220' : '#EFEAE0');
+  ctx.fillStyle = patientHighlight === 'neighbor' ? (isDark ? '#2D1F1C' : '#FBE7E2') : (isDark ? '#2A1820' : '#F1E7DF');
   ctx.beginPath(); ctx.roundRect(bX - 120, 30, 240, h - 60, 18); ctx.fill();
-  ctx.strokeStyle = patientHighlight === 'neighbor' ? '#C8583F' : 'transparent'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.strokeStyle = patientHighlight === 'neighbor' ? '#86333B' : 'transparent'; ctx.lineWidth = 2.5; ctx.stroke();
 
-  ctx.fillStyle = isDark ? '#EBF1EF' : '#213635';
+  ctx.fillStyle = isDark ? '#F9EBE6' : '#41232B';
   ctx.font = 'bold 15px Georgia, serif'; ctx.textAlign = 'center';
   ctx.fillText('Neighbor', bX, 65);
-  ctx.font = 'bold 2rem ui-monospace, monospace'; ctx.fillStyle = '#C8583F';
+  ctx.font = 'bold 2rem ui-monospace, monospace'; ctx.fillStyle = '#86333B';
   ctx.fillText('19 Days', bX, 130);
-  ctx.font = '12px sans-serif'; ctx.fillStyle = isDark ? '#8FA6A2' : '#526A67';
+  ctx.font = '12px sans-serif'; ctx.fillStyle = isDark ? '#D6B6B8' : '#6E4F51';
   ctx.fillText('Cataract IOL \u2022 Fast Clearance', bX, 165);
   ctx.fillText('Drug Drains in Half Time', bX, 185);
 }
@@ -582,7 +582,7 @@ function drawExposureGraph() {
   }
 
   // Minimum Effective Threshold Line
-  ctx.strokeStyle = '#E06D53';
+  ctx.strokeStyle = '#9F4149';
   ctx.lineWidth = 1.8;
   ctx.setLineDash([5, 4]);
   ctx.beginPath();
@@ -591,7 +591,7 @@ function drawExposureGraph() {
   ctx.stroke();
   ctx.setLineDash([]);
 
-  ctx.fillStyle = '#E06D53';
+  ctx.fillStyle = '#9F4149';
   ctx.font = 'bold 10px sans-serif';
   ctx.textAlign = 'right';
   ctx.fillText('Minimum Effective Threshold (C_ref = 0.05 \u00B5g/mL)', padL + graphW - 6, threshY - 6);
@@ -629,10 +629,10 @@ function drawExposureGraph() {
     plotCurve(concMyope, '#9B51E0', graphPatient === 'myope' ? 3.5 : 2, [3, 3]);
   }
   if (graphPatient === 'all' || graphPatient === 'neighbor') {
-    plotCurve(concNeighbor, '#E06D53', graphPatient === 'neighbor' ? 3.5 : 2, [5, 4]);
+    plotCurve(concNeighbor, '#9F4149', graphPatient === 'neighbor' ? 3.5 : 2, [5, 4]);
   }
   if (graphPatient === 'all' || graphPatient === 'mohsen') {
-    plotCurve(concMohsen, '#2E6F65', 3.8);
+    plotCurve(concMohsen, '#813840', 3.8);
   }
 
   // Fixed 28-Day Protocol Marker Line
@@ -651,7 +651,7 @@ function drawExposureGraph() {
   ctx.fillText('Fixed 28-Day Interval', day28X, padT + 14);
 
   // Axis Titles
-  ctx.fillStyle = isDark ? '#E6EFEB' : '#1F3231';
+  ctx.fillStyle = isDark ? '#F9EBE6' : '#351319';
   ctx.font = 'bold 11px sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('Time Post-Injection (Days)', padL + graphW / 2, h - 14);
@@ -675,7 +675,7 @@ function drawExposureGraph() {
 
     const valM = concMohsen(hoverGraphDay);
     const dotY = toY(valM);
-    ctx.fillStyle = '#2E6F65';
+    ctx.fillStyle = '#813840';
     ctx.strokeStyle = '#FFFFFF';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -724,7 +724,7 @@ function initGraphInteraction() {
       tip.style.left = `${e.clientX + 14}px`;
       tip.style.top = `${e.clientY - 28}px`;
       const mConc = (hoverGraphDay <= 0) ? 0 : 13.5 * Math.exp(-hoverGraphDay / 9.2) * (1 - Math.exp(-hoverGraphDay / 1.1));
-      tip.innerHTML = `<strong>Day ${hoverGraphDay.toFixed(1)}</strong><br>Mohsen: ${mConc.toFixed(2)} \u00B5g/mL<br><span style="color:${mConc >= 0.7 ? '#5EBBA9' : '#FFAAA6'}">${mConc >= 0.7 ? 'Therapeutic Coverage' : 'Risk of Fluid Re-accumulation'}</span>`;
+      tip.innerHTML = `<strong>Day ${hoverGraphDay.toFixed(1)}</strong><br>Mohsen: ${mConc.toFixed(2)} \u00B5g/mL<br><span style="color:${mConc >= 0.7 ? '#E6A4A5' : '#FFAAA6'}">${mConc >= 0.7 ? 'Therapeutic Coverage' : 'Risk of Fluid Re-accumulation'}</span>`;
     } else {
       hoverGraphDay = null;
       tip.style.display = 'none';
@@ -792,8 +792,8 @@ function initDynamicSceneScroll() {
     const isDark = (currentTheme === 'dark');
     const midpoint = window.innerHeight * 0.45;
     const colors = scenes.map(scene => isDark
-      ? (scene.getAttribute('data-dark') || '#222927')
-      : (scene.getAttribute('data-bg') || '#F7F4EC'));
+      ? (scene.getAttribute('data-dark') || '#27161C')
+      : (scene.getAttribute('data-bg') || '#FFF4E9'));
     const anchors = scenes.map((scene,index) => {
       const heading = scene.querySelector('.chapter-heading');
       const rect = (heading || scene).getBoundingClientRect();
@@ -1874,7 +1874,7 @@ function redrawAllStoryCanvases() {
       // 3. Anterior Lens Proxy (blue-tinted ellipsoid cap at top y = a * 0.92)
       const lensP = project3D(0, a * 0.92, 0, w, h);
       ctx.fillStyle = 'rgba(94, 140, 179, 0.72)';
-      ctx.strokeStyle = isDark ? '#C8D9D3' : '#1F3231';
+      ctx.strokeStyle = isDark ? '#C8D9D3' : '#351319';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.ellipse(lensP.sx, lensP.sy, RL * lensP.scale, RL * 0.36 * lensP.scale, 0, 0, Math.PI * 2);
@@ -1883,8 +1883,8 @@ function redrawAllStoryCanvases() {
 
       // 4. Posterior Macular Target Patch (coral disc at bottom y = -a)
       const macP = project3D(0, -a, 0, w, h);
-      ctx.fillStyle = '#E06D53';
-      ctx.strokeStyle = isDark ? '#C8D9D3' : '#1F3231';
+      ctx.fillStyle = '#9F4149';
+      ctx.strokeStyle = isDark ? '#C8D9D3' : '#351319';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.ellipse(macP.sx, macP.sy, CONST.rmac * macP.scale * 1.35, CONST.rmac * macP.scale * 0.65, 0, 0, Math.PI * 2);
@@ -2127,7 +2127,7 @@ function redrawAllStoryCanvases() {
 
       // Reference Threshold Line
       ctx.save();
-      ctx.strokeStyle = '#E06D53';
+      ctx.strokeStyle = '#9F4149';
       ctx.lineWidth = 1.4;
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
@@ -2136,13 +2136,13 @@ function redrawAllStoryCanvases() {
       ctx.stroke();
       ctx.restore();
 
-      ctx.fillStyle = '#E06D53';
+      ctx.fillStyle = '#9F4149';
       ctx.font = '700 10px monospace';
       ctx.fillText(`Cref=${runCref.toFixed(2)}`, pad.l + 4, yRef - 4);
 
       // Well-Mixed Curve C_mix(t)
       ctx.save();
-      ctx.strokeStyle = isDark ? '#77B9A8' : '#5F8278';
+      ctx.strokeStyle = isDark ? '#77B9A8' : '#84595A';
       ctx.lineWidth = 1.5;
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
@@ -2154,7 +2154,7 @@ function redrawAllStoryCanvases() {
       ctx.restore();
 
       // Spatial PDE Curve C_mac(t)
-      ctx.strokeStyle = isDark ? '#E6EFEB' : '#1F3231';
+      ctx.strokeStyle = isDark ? '#F9EBE6' : '#351319';
       ctx.lineWidth = 2.3;
       ctx.beginPath();
       curveData.forEach((p, i) => {
@@ -2187,7 +2187,7 @@ function redrawAllStoryCanvases() {
         ctx.stroke();
 
         ctx.fillStyle = '#E8B84B';
-        ctx.strokeStyle = isDark ? '#E6EFEB' : '#1F3231';
+        ctx.strokeStyle = isDark ? '#F9EBE6' : '#351319';
         ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
@@ -2210,7 +2210,7 @@ function redrawAllStoryCanvases() {
         updateResultStory(cur);
       }
 
-      ctx.fillStyle = isDark ? '#A7BDB6' : '#526A67';
+      ctx.fillStyle = isDark ? '#A7BDB6' : '#6E4F51';
       ctx.font = '500 10px monospace';
       [0, horizon / 4, horizon / 2, horizon * 3 / 4, horizon].forEach(d => ctx.fillText(`${d.toFixed(0)}d`, toX(d) - 7, h - 5));
     }
