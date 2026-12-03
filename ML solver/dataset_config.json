@@ -1,0 +1,50 @@
+{
+  "protocol_id": "ranibizumab_exposure_v1",
+  "created_date": "2026-11-19",
+  "source_workbook": "PDE parameter comparison — methodology and sources.xlsx",
+  "source_sheet": "Parameter comparison",
+  "supporting_model_pdf": "PDE_equations_parameters_ranges.pdf",
+  "interpretation": "Retain the six-input design in the workbook's methodology column. Alternative paper values and reported geometry intervals do not introduce new sampled features.",
+  "seed": 42,
+  "counts": {"pilot": 20, "production": 1000, "external_check": 50},
+  "features": [
+    {"name": "a_mm", "baseline": 8.89, "low": 8.16, "high": 10.70, "distribution": "uniform", "source_range": "C2:F2"},
+    {"name": "D_mm2_day", "baseline": 9.2448, "low": 4.6224, "high": 13.8672, "distribution": "log_uniform", "source_range": "C7:F7", "range_status": "exploratory 0.5-1.5 times baseline"},
+    {"name": "P_ant_mm_day", "baseline": 16.5024, "low": 10.7136, "high": 33.8688, "distribution": "log_uniform", "source_range": "C10:F10", "range_status": "rabbit-model confidence limits used as exploration bounds"},
+    {"name": "P_post_mm_day", "baseline": 0.156384, "low": 0.108, "high": 0.210816, "distribution": "log_uniform", "source_range": "C11:F11", "range_status": "rabbit-model confidence limits used as exploration bounds"},
+    {"name": "rho", "baseline": 0.25, "low": 0.10, "high": 0.45, "distribution": "uniform", "source_range": "C16:F16", "range_status": "study assumption"},
+    {"name": "q", "baseline": 0.0, "low": -0.40, "high": 0.40, "distribution": "uniform", "source_range": "C17:F17", "range_status": "study assumption"}
+  ],
+  "fixed": {
+    "b_mm": 11.275,
+    "R_L_mm": 4.695,
+    "alpha": 0.80,
+    "sigma_mm": 0.50,
+    "M0_ug": 500.0,
+    "r_mac_mm": 1.50,
+    "C_ref_ug_ml": 0.12
+  },
+  "fixed_sources": {
+    "b_mm": "C3:F3",
+    "R_L_mm": "C5:F5",
+    "alpha": "C6:F6: modeling assumption",
+    "sigma_mm": "C15:F15: modeling assumption",
+    "M0_ug": "C13:F13",
+    "r_mac_mm": "C18:F19: proxy observable, not the paper's point or cylindrical ROI",
+    "C_ref_ug_ml": "C20:F20: in-vitro-derived reference"
+  },
+  "numerical_candidates_not_ml_features": {
+    "mesh_h_mm": [0.40, 0.20, 0.10],
+    "dt_day": [0.10, 0.05, 0.025],
+    "source_range": "C25:F29",
+    "initial_horizon_day": 120,
+    "extension_day": 120,
+    "maximum_horizon_day": 480,
+    "maximum_mass_error_fraction": 0.001,
+    "maximum_refinement_T_change_day": 0.25,
+    "maximum_refinement_half_life_relative_change": 0.01
+  },
+  "targets": {"primary": "T_above_day", "secondary": "t_half_day"},
+  "solver_status": "not_supplied",
+  "numerical_settings_status": "must be selected by solver convergence checks before production labels"
+}

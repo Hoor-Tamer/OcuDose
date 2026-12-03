@@ -1,0 +1,4 @@
+-r ../ML_Integration/requirements.txt
+xgboost==3.4.1
+SALib==1.6.0
+matplotlib==3.10.8
