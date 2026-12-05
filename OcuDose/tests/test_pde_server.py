@@ -1,10 +1,11 @@
 import sys
+import json
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from pde_server import solve_payload
+from pde_server import VERCEL_SNAPSHOT_DAYS, solve_payload
 
 
 class PdeEndpointTests(unittest.TestCase):
@@ -44,6 +45,22 @@ class PdeEndpointTests(unittest.TestCase):
         params["D"] = 14.0
         with self.assertRaises(ValueError):
             solve_payload(params)
+
+    def test_vercel_payload_fits_function_response_limit(self):
+        result = solve_payload({
+            "a": 8.89,
+            "D": 9.2448,
+            "P_ant": 16.5024,
+            "P_post": 0.156384,
+            "rho": 0.25,
+            "q": 0.0,
+            "C_ref": 0.12,
+        }, snapshots=VERCEL_SNAPSHOT_DAYS)
+
+        self.assertEqual(result["field"]["times_days"][0], 0.0)
+        self.assertEqual(result["field"]["times_days"][-1], 120.0)
+        self.assertLess(len(VERCEL_SNAPSHOT_DAYS), 60)
+        self.assertLess(len(json.dumps(result, allow_nan=False).encode("utf-8")), 4_000_000)
 
 
 if __name__ == "__main__":

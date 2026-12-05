@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/", "destination": "/OcuDose/" }
+  ],
+  "outputDirectory": "public",
+  "functions": {
+    "api/*.py": {
+      "maxDuration": 300,
+      "includeFiles": "{Solver_Visualization_Export/**,ML_Integration/model/**}"
+    }
+  }
+}
