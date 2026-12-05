@@ -5,7 +5,7 @@
   ],
   "outputDirectory": "public",
   "functions": {
-    "api/*.py": {
+    "app.py": {
       "maxDuration": 300,
       "includeFiles": "{Solver_Visualization_Export/**,ML_Integration/model/**}"
     }

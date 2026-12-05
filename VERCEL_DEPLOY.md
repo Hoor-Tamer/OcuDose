@@ -1,6 +1,6 @@
 # Deploy OcuDose on Vercel
 
-The repository is configured for Vercel's Python 3.13 runtime. Static files are staged under `public/`; the PDE and ML endpoints are Python functions under `api/`.
+The repository is configured for Vercel's Python 3.13 runtime. `app.py` is the FastAPI entrypoint for both solver APIs. Static files are staged under `public/`.
 
 ## Publish the changes to GitHub
 
@@ -13,7 +13,7 @@ Vercel must build the deployment-ready version of this repository. Commit and pu
 3. Keep the **Root Directory** at the repository root.
 4. Choose **Other** for the framework preset.
 5. Leave the Build Command and Install Command empty. Keep the Output Directory as `public`.
-6. Deploy. Vercel reads `requirements.txt`, `.python-version`, and `vercel.json` from the repository root.
+6. Deploy. Vercel reads `requirements.txt`, `.python-version`, `pyproject.toml`, and `vercel.json` from the repository root.
 
 ## Verify the deployment
 

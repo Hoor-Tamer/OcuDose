@@ -1,1 +1,2 @@
 -r ML_Integration/requirements.txt
+fastapi==0.117.1
