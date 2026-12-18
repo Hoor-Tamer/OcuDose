@@ -17,9 +17,9 @@ Vercel must build the deployment-ready version of this repository. Commit and pu
 
 ## Verify the deployment
 
-- Open the deployed root URL. It rewrites to `/OcuDose/`.
+- Open the deployed root URL. It redirects to `/OcuDose/`.
 - Confirm `/OcuDose/` loads the site and its 3D assets.
 - Try the PDE solver and the ML solver in the interface. Their endpoints are `/api/solve` and `/api/ml-solver`.
 - Check the deployment's Function Logs if an API request fails.
 
-The PDE function returns a reduced set of field frames for Vercel while the local development server keeps its full-detail output. The ML model is bundled with the function and is not part of the public static output. Three.js is loaded from jsDelivr, so the browser needs internet access for the 3D viewer.
+The PDE function returns a reduced set of field frames for Vercel while the local development server keeps its full-detail output. The ML model is bundled with the function and is not part of the public static output. The 3D viewer loads its bundled Three.js modules from the static site.

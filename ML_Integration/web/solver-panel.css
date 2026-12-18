@@ -44,3 +44,13 @@ dd { margin: 0; font-weight: 700; }
 details { margin-top: .75rem; }
 summary { cursor: pointer; font-weight: 650; }
 .evaluation { margin-top: .4rem; font-size: .88rem; }
+section { background:transparent; padding:0; border:0; }
+h2 { font: normal clamp(32px,3.6vw,52px)/1.1 Georgia, serif; letter-spacing:-.04em; }
+.intro p { color:var(--muted); }
+.model-tag { display:none; }
+.condition { border-block:1px solid var(--line); padding:1rem 0; }
+.fields { grid-template-columns: repeat(3,minmax(0,1fr)); gap:1.3rem 2rem; }
+input { background:var(--surface); }
+.actions { margin-top:2rem; }
+@media (max-width:800px) { .fields { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width:540px) { .fields { grid-template-columns:1fr; } }

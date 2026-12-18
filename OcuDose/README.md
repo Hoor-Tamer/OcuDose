@@ -36,7 +36,7 @@ The experience also includes interactive anatomy and treatment views, patient-sp
 
 ## Run it locally
 
-The FEM solver needs NumPy and SciPy. The 3D viewer loads Three.js from jsDelivr, so the browser needs internet access for the viewer modules.
+The FEM solver needs NumPy and SciPy. The 3D viewer uses the bundled Three.js 0.180.0 modules.
 
 From the repository root, install the PDE and ML dependencies with Python 3.13:
 
@@ -47,9 +47,11 @@ python OcuDose/pde_server.py
 
 Open `http://127.0.0.1:8000/OcuDose/`. Adjust the six study parameters; **Recalculate on changes** runs the supplied axisymmetric FEM solver after a short pause. Turn it off to compare settings before selecting **Run scenario** manually. The anatomy updates as you adjust inputs, and the concentration field, profile and results update from the matching FEM run. Stop the local server with Ctrl+C.
 
-Select **3. ML Solver** to predict exposure duration or compare it with a live PDE run. The comparison uses the 0.20 mm mesh and 0.025 day step used to generate the ML training labels. The 3D Lab uses its interactive settings described below.
+Select **ML solver** to predict exposure duration or compare it with a live PDE run. The comparison uses the 0.20 mm mesh and 0.025 day step used to generate the ML training labels. The Eye lab uses its interactive settings described below.
 
-The 3D Lab uses a 0.40 mm mesh and 0.05 day time step and continues in 60-day blocks up to 480 days. The UI reports these settings, the mass-balance diagnostic, and whether the result was resolved or censored.
+The Eye lab uses a 0.40 mm mesh and 0.05 day time step and continues in 60-day blocks up to 480 days. The UI reports these settings, the mass-balance diagnostic, and whether the result was resolved or censored.
+
+In the Eye lab, drag the 3D model to rotate it and select a point to inspect its concentration. Open **Concentration display** for volume and slice overlays or **Anatomical visibility** to adjust individual layers.
 
 The FEM domain remains the full spheroid; the pre-cut half-eye is display geometry only. The anatomical lens is not subtracted from the FEM domain, and the numerical exposure target is the on-axis posterior proxy rather than the off-axis anatomical macula. The model is illustrative, not patient-specific or clinically validated.
 

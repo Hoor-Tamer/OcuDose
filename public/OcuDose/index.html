@@ -3,118 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OcuDose</title>
-  <link rel="stylesheet" href="styles.css">
+  <title>OcuDose · Ocular drug transport</title>
+  <link rel="icon" href="assets/ocudose-mark.svg">
+  <link rel="stylesheet" href="styles.css?v=orbit">
 </head>
 <body>
   <div class="app-shell">
-    <!-- LEFT COLLAPSIBLE HOVER NAVIGATION RAIL -->
-    <aside class="side-rail" aria-label="Primary Navigation">
-      <div>
-        <div class="brand-row">
-          <div class="brand-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/>
-              <circle cx="12" cy="12" r="3" fill="#F4C96B" stroke="none"/>
-            </svg>
-          </div>
-          <div class="rail-text">
-            <div class="serif brand-name" style="font-weight:700; font-size:15px;">OcuDose</div>
-            <div style="font-size:11px; color:#A9C4BD;">Transport &amp; Exposure</div>
-          </div>
-        </div>
-
-        <nav class="rail-nav" role="tablist">
-          <button class="rail-btn active" id="rail-story" onclick="switchTab('story')" role="tab" aria-selected="true">
-            <span class="rail-icon-box">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-              </svg>
-            </span>
-            <span class="rail-text">
-              <span class="rail-title" style="display:block;">1. Problem &amp; Story</span>
-              <span class="rail-sub">Mohsen's nAMD Journey</span>
-            </span>
-          </button>
-
-          <button class="rail-btn" id="rail-math" onclick="switchTab('math')" role="tab" aria-selected="false">
-            <span class="rail-icon-box">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M18 7V4H6l6 8-6 8h12v-3"/>
-              </svg>
-            </span>
-            <span class="rail-text">
-              <span class="rail-title" style="display:block;">2. Equations &amp; Symbols</span>
-              <span class="rail-sub">Side-by-Side Breakdown</span>
-            </span>
-          </button>
-
-          <button class="rail-btn" id="rail-ml" onclick="switchTab('ml')" role="tab" aria-selected="false" aria-controls="tab-ml">
-            <span class="rail-icon-box" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M3 3v18h18M6 16l4-6 4 3 6-8"/>
-              </svg>
-            </span>
-            <span class="rail-text">
-              <span class="rail-title" style="display:block;">3. ML Solver</span>
-              <span class="rail-sub">Exposure &amp; PDE comparison</span>
-            </span>
-          </button>
-
-          <button class="rail-btn" id="rail-simulator" onclick="switchTab('simulator')" role="tab" aria-selected="false">
-            <span class="rail-icon-box">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-                <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
-                <line x1="12" y1="22.08" x2="12" y2="12"/>
-              </svg>
-            </span>
-            <span class="rail-text">
-              <span class="rail-title" style="display:block;">4. 3D Eye &amp; PDE Lab</span>
-              <span class="rail-sub">Interactive Spread Model</span>
-            </span>
-          </button>
-
-          <button class="rail-btn" id="rail-literature" onclick="switchTab('literature')" role="tab" aria-selected="false">
-            <span class="rail-icon-box">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="18" y1="20" x2="18" y2="10"/>
-                <line x1="12" y1="20" x2="12" y2="4"/>
-                <line x1="6" y1="20" x2="6" y2="14"/>
-              </svg>
-            </span>
-            <span class="rail-text">
-              <span class="rail-title" style="display:block;">5. Literature &amp; Results</span>
-              <span class="rail-sub">Study Review &amp; Benchmarks</span>
-            </span>
-          </button>
-        </nav>
-      </div>
-
-    </aside>
-
-    <!-- MAIN WORKSPACE -->
     <div class="workspace">
-      <!-- Mobile Bar -->
-      <div class="mobile-bar">
-        <strong class="serif">OcuDose</strong>
-        <div class="mob-tabs">
-          <button class="mob-btn active" id="mob-story" onclick="switchTab('story')">1. Story</button>
-          <button class="mob-btn" id="mob-math" onclick="switchTab('math')">2. Equations</button>
-          <button class="mob-btn" id="mob-ml" onclick="switchTab('ml')" aria-controls="tab-ml">3. ML Solver</button>
-          <button class="mob-btn" id="mob-simulator" onclick="switchTab('simulator')">4. 3D Lab</button>
-          <button class="mob-btn" id="mob-literature" onclick="switchTab('literature')">5. Literature</button>
-        </div>
-      </div>
-
-      <!-- Top Header -->
-      <!-- Top Header Bar with Minimalist Vector Theme Switch (No emojis) -->
       <header class="top-header">
-        <div class="project-brand">
-          <h1>OcuDose</h1>
-        </div>
-
+        <button type="button" class="wordmark" onclick="switchTab('story')" aria-label="OcuDose home">
+          <img src="assets/ocudose.png" alt="OcuDose">
+        </button>
+        <nav class="rail-nav" aria-label="Main navigation">
+          <button class="rail-btn active" id="rail-story" aria-current="page" aria-controls="tab-story" onclick="switchTab('story')">Overview</button>
+          <button class="rail-btn" id="rail-math" aria-controls="tab-math" onclick="switchTab('math')">Equations</button>
+          <button class="rail-btn" id="rail-ml" aria-controls="tab-ml" onclick="switchTab('ml')">ML solver</button>
+          <button class="rail-btn" id="rail-simulator" aria-controls="tab-simulator" onclick="switchTab('simulator')">Eye lab</button>
+          <button class="rail-btn" id="rail-literature" aria-controls="tab-literature" onclick="switchTab('literature')">Research</button>
+        </nav>
         <div class="header-actions">
           <!-- Minimalist Vector Sun/Moon Mode Switch (NO emojis) -->
           <button class="mode-toggle" type="button" onclick="toggleTheme()" title="Switch to dark mode" aria-label="Switch to dark mode">
@@ -143,15 +49,38 @@
              TAB 1: PROBLEM & STORY (WARM STORYBOOK ILLUSTRATIONS)
              ================================================================= -->
         <!-- =================================================================
-             TAB 1: 8 SCENES FULL-BLEED DYNAMIC COLOR FLOW (BEIGE <-> GREEN)
+             TAB 1: 8 SCENES FULL-BLEED DYNAMIC COLOR FLOW (CREAM <-> ROSE)
              ================================================================= -->
         <section id="tab-story" class="tab-panel active">
           <div class="story-container">
 
-            <!-- Standalone opening hook: scroll or press the button to begin the illustrated story. -->
-            <section class="story-intro" id="story-intro" data-bg="#F7F4EC" data-dark="#222927" data-light="#F7F4EC" data-label="The Morning Blur">
-              <h1>Mohsen woke up this morning&mdash;and the center of everything he looked at had vanished.</h1>
-              <button class="story-intro-cta" type="button" onclick="document.getElementById('scene-01').scrollIntoView({behavior:'smooth',block:'start'})">Scroll to see why &darr;</button>
+            <section class="story-intro" id="story-intro" data-bg="#FAF9F5" data-dark="#1C191A">
+              <div class="opening">
+                <div class="opening-copy">
+                  <h1>How medicine <br>moves through <br><em>the eye.</em></h1>
+                  <p>Follow a dose of ranibizumab from injection to the macula. Explore how the shape of the eye and drug clearance affect exposure over time.</p>
+                  <div class="opening-actions">
+                    <button class="launch-lab" onclick="switchTab('simulator')">Explore the eye lab <span aria-hidden="true">↗</span></button>
+                    <a href="#scene-01">Mohsen’s story <span aria-hidden="true">↓</span></a>
+                  </div>
+                </div>
+                <figure class="atlas" aria-label="Interactive eye anatomy">
+                  <img src="assets/eye-atlas.png" alt="Cross section of the eye, with the lens on the left and the retina on the right" width="1536" height="1024" fetchpriority="high">
+                  <button class="landmark lens" aria-pressed="false" data-note="The lens focuses light on the retina. The model treats the boundary near the lens as impermeable."><span>Lens</span></button>
+                  <button class="landmark vitreous" aria-pressed="true" data-note="This clear gel fills the space behind the lens. Ranibizumab diffuses through it after injection."><span>Vitreous</span></button>
+                  <button class="landmark macula" aria-pressed="false" data-note="This central region of the retina supports detailed vision. The simulation tracks drug levels at a nearby modeled target."><span>Macula</span></button>
+                  <button class="landmark retina" aria-pressed="false" data-note="This light-sensitive layer lines the back of the eye. The model accounts for drug loss across the posterior boundary."><span>Retina</span></button>
+                </figure>
+              </div>
+              <div class="atlas-footer">
+                <div class="atlas-controls">
+                  <button aria-label="Previous structure" id="previous-part">←</button>
+                  <button aria-label="Next structure" id="next-part">→</button>
+                </div>
+                <div class="atlas-caption" aria-live="polite">
+                  <h2 id="part-name"></h2><p id="part-description"></p>
+                </div>
+              </div>
             </section>
             <div class="story-progress" role="progressbar" aria-label="Story progress" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0">
               <span class="story-progress-label" id="storyProgressLabel">THE STORY · 00 / 08</span>
@@ -159,7 +88,7 @@
             </div>
 
             <!-- SCENE 01 (TOTALLY BEIGE): MOHSEN'S MORNING -->
- <article class="story-scene theme-green" id="scene-01" data-bg="#C7D7D2" data-label="Scene 01 - The Morning Blur" data-light="#C7D7D2" data-dark="#1B302D">
+ <article class="story-scene theme-rose" id="scene-01" data-bg="#F3DCD8" data-label="Scene 01 - The Morning Blur" data-light="#F3DCD8" data-dark="#38202A">
               <div class="scene-inner-wrap">
                 <div class="chapter-heading"><div class="chapter-index"><span class="chapter-kicker">CHAPTER</span><span class="chapter-number">01</span></div><span class="chapter-name">7:15 AM &middot; The Morning Blur</span></div>
                 <h2 class="scene-title">Mohsen woke up this morning&mdash;and the center of everything he looked at had vanished.</h2>
@@ -196,10 +125,10 @@
             <!-- TRANSITION DIVIDER -->
 
             <!-- SCENE 02 (TOTALLY GREEN): THE 1.5 MM BULLSEYE -->
-            <article class="story-scene theme-beige" id="scene-02" data-bg="#F7F4EC" data-label="Scene 02 • The Macular Bullseye" data-light="#F7F4EC" data-dark="#222927">
+            <article class="story-scene theme-beige" id="scene-02" data-bg="#FFF4E9" data-label="Scene 02 • The Macular Bullseye" data-light="#FFF4E9" data-dark="#27161C">
               <div class="scene-inner-wrap">
                 <div class="chapter-heading"><div class="chapter-index"><span class="chapter-kicker">CHAPTER</span><span class="chapter-number">02</span></div><span class="chapter-name">The Macular Bullseye</span></div>
-                <h2 class="scene-title">Over 90% of sharp vision depends on a tiny 1.5 mm spot at the back of the eye.</h2>
+                <h2 class="scene-title">Why does the center of the page look blurred?</h2>
 
                 <div class="scene-grid">
                   <div class="inner-frame">
@@ -236,7 +165,7 @@
             <!-- TRANSITION DIVIDER -->
 
             <!-- SCENE 03 (TOTALLY BEIGE): THE AMSLER GRID TEST -->
- <article class="story-scene theme-green" id="scene-03" data-bg="#C7D7D2" data-label="Scene 03 • The Amsler Grid Test" data-light="#C7D7D2" data-dark="#1B302D">
+ <article class="story-scene theme-rose" id="scene-03" data-bg="#F3DCD8" data-label="Scene 03 • The Amsler Grid Test" data-light="#F3DCD8" data-dark="#38202A">
               <div class="scene-inner-wrap">
                 <div class="chapter-heading"><div class="chapter-index"><span class="chapter-kicker">CHAPTER</span><span class="chapter-number">03</span></div><span class="chapter-name">The Amsler Grid</span></div>
                 <h2 class="scene-title">A simple checkerboard card reveals how fluid beneath the macula warps reality.</h2>
@@ -279,7 +208,7 @@
             <!-- TRANSITION DIVIDER -->
 
             <!-- SCENE 04 (TOTALLY GREEN): HOSPITAL OCT SCAN -->
-            <article class="story-scene theme-beige" id="scene-04" data-bg="#F7F4EC" data-label="Scene 04 • Hospital OCT Scan" data-light="#F7F4EC" data-dark="#222927">
+            <article class="story-scene theme-beige" id="scene-04" data-bg="#FFF4E9" data-label="Scene 04 • Hospital OCT Scan" data-light="#FFF4E9" data-dark="#27161C">
               <div class="scene-inner-wrap">
                 <div class="chapter-heading"><div class="chapter-index"><span class="chapter-kicker">CHAPTER</span><span class="chapter-number">04</span></div><span class="chapter-name">The OCT Scan</span></div>
                 <h2 class="scene-title">A painless beam of light maps Mohsen's retina in microns—exposing a trapped fluid dome.</h2>
@@ -319,7 +248,7 @@
             <!-- TRANSITION DIVIDER -->
 
             <!-- SCENE 05 (TOTALLY BEIGE): CELLULAR VEGF CASCADE -->
- <article class="story-scene theme-green" id="scene-05" data-bg="#C7D7D2" data-label="Scene 05 • The Culprit Molecule" data-light="#C7D7D2" data-dark="#1B302D">
+ <article class="story-scene theme-rose" id="scene-05" data-bg="#F3DCD8" data-label="Scene 05 • The Culprit Molecule" data-light="#F3DCD8" data-dark="#38202A">
               <div class="scene-inner-wrap">
                 <div class="chapter-heading"><div class="chapter-index"><span class="chapter-kicker">CHAPTER</span><span class="chapter-number">05</span></div><span class="chapter-name">The Culprit Molecule</span></div>
                 <h2 class="scene-title">Emergency VEGF signals sprouted fragile new blood vessels—and their walls are leaking.</h2>
@@ -328,90 +257,90 @@
                   <div class="inner-frame">
                     <svg id="svg-scene-05" viewBox="0 0 430 285" role="img" aria-label="Labeled anatomical cross-section of macular VEGF signaling, choroidal neovascular leakage, and anti-VEGF blockade">
                       <!-- Layer 1: Vitreous Chamber -->
-                      <rect class="svg-vitreous" x="0" y="0" width="430" height="92" fill="#DCEAE5"/>
-                      <rect class="svg-tag" x="10" y="8" width="142" height="20" rx="6" fill="#253736"/>
-                      <text class="svg-tag-text" x="81" y="21.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#F7F3EA">1. VITREOUS CHAMBER</text>
+                      <rect class="svg-vitreous" x="0" y="0" width="430" height="92" fill="#F3E8E2"/>
+                      <rect class="svg-tag" x="10" y="8" width="142" height="20" rx="6" fill="#4A1117"/>
+                      <text class="svg-tag-text" x="81" y="21.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFF4E9">1. VITREOUS CHAMBER</text>
 
                       <!-- Layer 2: Retina & Macular Fovea -->
                       <path class="svg-retina" d="M 0 92 L 135 92 Q 215 114, 295 92 L 430 92 L 430 184 L 0 184 Z" fill="#F7E5C8"/>
-                      <rect class="svg-tag" x="10" y="102" width="166" height="20" rx="6" fill="#253736"/>
-                      <text class="svg-tag-text" x="93" y="115.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#F7F3EA">2. RETINA &amp; MACULAR FOVEA</text>
+                      <rect class="svg-tag" x="10" y="102" width="166" height="20" rx="6" fill="#4A1117"/>
+                      <text class="svg-tag-text" x="93" y="115.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFF4E9">2. RETINA &amp; MACULAR FOVEA</text>
 
                       <!-- Macular Target Patch Highlight -->
-                      <path d="M 145 96 Q 215 112, 285 96" fill="none" stroke="#E06D53" stroke-width="5" stroke-linecap="round"/>
-                      <text x="215" y="85" text-anchor="middle" font-size="10" font-weight="700" fill="#C8583F">Macular Patch (r &le; 1.5 mm)</text>
+                      <path d="M 145 96 Q 215 112, 285 96" fill="none" stroke="#9F4149" stroke-width="5" stroke-linecap="round"/>
+                      <text x="215" y="85" text-anchor="middle" font-size="10" font-weight="700" fill="#86333B">Macular Patch (r &le; 1.5 mm)</text>
 
                       <!-- Layer 3: Bruch's Membrane -->
-                      <rect class="svg-bruch" x="0" y="184" width="430" height="8" fill="#526A67"/>
-                      <text x="420" y="178" text-anchor="end" font-size="9.5" font-weight="700" fill="#1F3231">3. Bruch's Membrane</text>
+                      <rect class="svg-bruch" x="0" y="184" width="430" height="8" fill="#6E4F51"/>
+                      <text x="420" y="178" text-anchor="end" font-size="9.5" font-weight="700" fill="#351319">3. Bruch's Membrane</text>
 
                       <!-- Layer 4: Choroid Blood Supply -->
                       <rect class="svg-choroid" x="0" y="192" width="430" height="58" fill="#E8B9AC"/>
-                      <rect class="svg-tag" x="10" y="200" width="162" height="20" rx="6" fill="#253736"/>
-                      <text class="svg-tag-text" x="91" y="213.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#F7F3EA">4. CHOROID BLOOD SUPPLY</text>
+                      <rect class="svg-tag" x="10" y="200" width="162" height="20" rx="6" fill="#4A1117"/>
+                      <text class="svg-tag-text" x="91" y="213.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFF4E9">4. CHOROID BLOOD SUPPLY</text>
                       <path d="M 20 236 Q 115 228, 215 236 T 410 234" fill="none" stroke="#B84B39" stroke-width="5" opacity="0.55"/>
 
                       <!-- STATE 1: UNCHECKED VEGF LEAKAGE -->
                       <g id="svg-vegf-leak">
-                        <path d="M 185 232 C 186 196, 174 166, 178 134" fill="none" stroke="#C8583F" stroke-width="4.5" stroke-linecap="round"/>
-                        <path d="M 215 232 C 215 194, 218 162, 215 128" fill="none" stroke="#C8583F" stroke-width="5" stroke-linecap="round"/>
-                        <path d="M 248 232 C 246 196, 256 168, 252 136" fill="none" stroke="#C8583F" stroke-width="4.5" stroke-linecap="round"/>
+                        <path d="M 185 232 C 186 196, 174 166, 178 134" fill="none" stroke="#86333B" stroke-width="4.5" stroke-linecap="round"/>
+                        <path d="M 215 232 C 215 194, 218 162, 215 128" fill="none" stroke="#86333B" stroke-width="5" stroke-linecap="round"/>
+                        <path d="M 248 232 C 246 196, 256 168, 252 136" fill="none" stroke="#86333B" stroke-width="4.5" stroke-linecap="round"/>
 
-                        <ellipse cx="176" cy="144" rx="13" ry="8" fill="#D99B26" fill-opacity="0.85" stroke="#1F3231" stroke-width="1.4"/>
-                        <ellipse cx="215" cy="136" rx="16" ry="9" fill="#D99B26" fill-opacity="0.85" stroke="#1F3231" stroke-width="1.4"/>
-                        <ellipse cx="254" cy="145" rx="13" ry="8" fill="#D99B26" fill-opacity="0.85" stroke="#1F3231" stroke-width="1.4"/>
+                        <ellipse cx="176" cy="144" rx="13" ry="8" fill="#D99B26" fill-opacity="0.85" stroke="#351319" stroke-width="1.4"/>
+                        <ellipse cx="215" cy="136" rx="16" ry="9" fill="#D99B26" fill-opacity="0.85" stroke="#351319" stroke-width="1.4"/>
+                        <ellipse cx="254" cy="145" rx="13" ry="8" fill="#D99B26" fill-opacity="0.85" stroke="#351319" stroke-width="1.4"/>
 
                         <g transform="translate(150, 52)">
-                          <circle cx="0" cy="0" r="14" fill="#E06D53" stroke="#1F3231" stroke-width="1.8"/>
+                          <circle cx="0" cy="0" r="14" fill="#9F4149" stroke="#351319" stroke-width="1.8"/>
                           <text x="0" y="3.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">VEGF</text>
                         </g>
                         <g transform="translate(282, 52)">
-                          <circle cx="0" cy="0" r="14" fill="#E06D53" stroke="#1F3231" stroke-width="1.8"/>
+                          <circle cx="0" cy="0" r="14" fill="#9F4149" stroke="#351319" stroke-width="1.8"/>
                           <text x="0" y="3.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">VEGF</text>
                         </g>
 
-                        <line x1="296" y1="52" x2="322" y2="42" stroke="#1F3231" stroke-width="1.3"/>
-                        <text x="326" y="45" font-size="9.5" font-weight="700" fill="#C8583F">VEGF Signals</text>
+                        <line x1="296" y1="52" x2="322" y2="42" stroke="#351319" stroke-width="1.3"/>
+                        <text x="326" y="45" font-size="9.5" font-weight="700" fill="#86333B">VEGF Signals</text>
 
-                        <line x1="268" y1="145" x2="318" y2="132" stroke="#1F3231" stroke-width="1.3"/>
+                        <line x1="268" y1="145" x2="318" y2="132" stroke="#351319" stroke-width="1.3"/>
                         <text x="322" y="135" font-size="9.5" font-weight="700" fill="#8F600A">Fluid Swelling (Edema)</text>
 
-                        <line x1="252" y1="168" x2="318" y2="160" stroke="#1F3231" stroke-width="1.3"/>
-                        <text x="322" y="163" font-size="9.5" font-weight="700" fill="#C8583F">Abnormal Leaky Vessels</text>
+                        <line x1="252" y1="168" x2="318" y2="160" stroke="#351319" stroke-width="1.3"/>
+                        <text x="322" y="163" font-size="9.5" font-weight="700" fill="#86333B">Abnormal Leaky Vessels</text>
                       </g>
 
                       <!-- STATE 2: ANTI-VEGF RECEPTOR BLOCKADE -->
                       <g id="svg-vegf-block" style="display:none;">
-                        <path d="M 185 232 C 185 212, 184 202, 184 195" fill="none" stroke="#5F8278" stroke-width="3.8" stroke-linecap="round"/>
-                        <path d="M 215 232 C 215 210, 215 200, 215 194" fill="none" stroke="#5F8278" stroke-width="3.8" stroke-linecap="round"/>
-                        <path d="M 248 232 C 248 212, 249 202, 249 195" fill="none" stroke="#5F8278" stroke-width="3.8" stroke-linecap="round"/>
+                        <path d="M 185 232 C 185 212, 184 202, 184 195" fill="none" stroke="#84595A" stroke-width="3.8" stroke-linecap="round"/>
+                        <path d="M 215 232 C 215 210, 215 200, 215 194" fill="none" stroke="#84595A" stroke-width="3.8" stroke-linecap="round"/>
+                        <path d="M 248 232 C 248 212, 249 202, 249 195" fill="none" stroke="#84595A" stroke-width="3.8" stroke-linecap="round"/>
 
                         <g transform="translate(150, 52)">
-                          <circle cx="0" cy="0" r="13" fill="#E06D53" opacity="0.55" stroke="#1F3231" stroke-width="1.5"/>
-                          <path d="M 16 -8 L 6 0 L 16 8 M 6 0 L -6 0" fill="none" stroke="#253736" stroke-width="2.8" stroke-linecap="round"/>
+                          <circle cx="0" cy="0" r="13" fill="#9F4149" opacity="0.55" stroke="#351319" stroke-width="1.5"/>
+                          <path d="M 16 -8 L 6 0 L 16 8 M 6 0 L -6 0" fill="none" stroke="#4A1117" stroke-width="2.8" stroke-linecap="round"/>
                         </g>
                         <g transform="translate(282, 52)">
-                          <circle cx="0" cy="0" r="13" fill="#E06D53" opacity="0.55" stroke="#1F3231" stroke-width="1.5"/>
-                          <path d="M -16 -8 L -6 0 L -16 8 M -6 0 L 6 0" fill="none" stroke="#253736" stroke-width="2.8" stroke-linecap="round"/>
+                          <circle cx="0" cy="0" r="13" fill="#9F4149" opacity="0.55" stroke="#351319" stroke-width="1.5"/>
+                          <path d="M -16 -8 L -6 0 L -16 8 M -6 0 L 6 0" fill="none" stroke="#4A1117" stroke-width="2.8" stroke-linecap="round"/>
                         </g>
 
-                        <line x1="296" y1="52" x2="322" y2="42" stroke="#1F3231" stroke-width="1.3"/>
-                        <text x="326" y="45" font-size="9.5" font-weight="700" fill="#253736">Anti-VEGF Antibodies</text>
+                        <line x1="296" y1="52" x2="322" y2="42" stroke="#351319" stroke-width="1.3"/>
+                        <text x="326" y="45" font-size="9.5" font-weight="700" fill="#4A1117">Anti-VEGF Antibodies</text>
 
-                        <rect x="132" y="132" width="166" height="24" rx="8" fill="#D7E7E2" stroke="#2F7062" stroke-width="1.4"/>
-                        <text x="215" y="147.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1F3231">Leakage Halted &bull; Edema Cleared</text>
+                        <rect x="132" y="132" width="166" height="24" rx="8" fill="#ECDDDA" stroke="#2F7062" stroke-width="1.4"/>
+                        <text x="215" y="147.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#351319">Leakage Halted &bull; Edema Cleared</text>
                       </g>
 
                       <!-- Bottom Visual Legend Bar -->
-                      <rect class="svg-legend-bar" x="0" y="250" width="430" height="35" fill="#253736"/>
-                      <circle cx="22" cy="267.5" r="5" fill="#E06D53"/>
-                      <text x="32" y="271" font-size="9.5" font-weight="600" fill="#F7F3EA">VEGF / Neovessels</text>
+                      <rect class="svg-legend-bar" x="0" y="250" width="430" height="35" fill="#4A1117"/>
+                      <circle cx="22" cy="267.5" r="5" fill="#9F4149"/>
+                      <text x="32" y="271" font-size="9.5" font-weight="600" fill="#FFF4E9">VEGF / Neovessels</text>
 
                       <circle cx="148" cy="267.5" r="5" fill="#D99B26"/>
-                      <text x="158" y="271" font-size="9.5" font-weight="600" fill="#F7F3EA">Retinal Fluid (Edema)</text>
+                      <text x="158" y="271" font-size="9.5" font-weight="600" fill="#FFF4E9">Retinal Fluid (Edema)</text>
 
-                      <circle cx="286" cy="267.5" r="5" fill="#5F8278"/>
-                      <text x="296" y="271" font-size="9.5" font-weight="600" fill="#F7F3EA">Anti-VEGF Stabilized</text>
+                      <circle cx="286" cy="267.5" r="5" fill="#84595A"/>
+                      <text x="296" y="271" font-size="9.5" font-weight="600" fill="#FFF4E9">Anti-VEGF Stabilized</text>
                     </svg>
                   </div>
 
@@ -445,7 +374,7 @@
             <!-- TRANSITION DIVIDER -->
 
             <!-- SCENE 06 (TOTALLY GREEN): STATIC VITREOUS DRUG DELIVERY SVG -->
-            <article class="story-scene theme-beige" id="scene-06" data-bg="#F7F4EC" data-label="Scene 06 • The Drug Delivery Race" data-light="#F7F4EC" data-dark="#222927">
+            <article class="story-scene theme-beige" id="scene-06" data-bg="#FFF4E9" data-label="Scene 06 • The Drug Delivery Race" data-light="#FFF4E9" data-dark="#27161C">
               <div class="scene-inner-wrap">
                 <div class="chapter-heading"><div class="chapter-index"><span class="chapter-kicker">CHAPTER</span><span class="chapter-number">06</span></div><span class="chapter-name">The Treatment Begins</span></div>
                 <h2 class="scene-title">500 Micrograms Released into a Draining Chamber</h2>
@@ -455,40 +384,40 @@
                     <svg id="svg-scene-06" viewBox="0 0 400 250" role="img" aria-label="Storybook illustration of the vitreous chamber showing 500 microgram ranibizumab bolus diffusing toward the macula while clearing anteriorly">
                       <defs>
                       <radialGradient id="s6-drug-gradient" gradientUnits="userSpaceOnUse" cx="235" cy="61" r="20">
-                          <stop offset="0%" stop-color="#C8583F" stop-opacity="0.9"/>
+                          <stop offset="0%" stop-color="#86333B" stop-opacity="0.9"/>
                           <stop offset="48%" stop-color="#D99B26" stop-opacity="0.62"/>
                           <stop offset="100%" stop-color="#D99B26" stop-opacity="0"/>
                         </radialGradient>
                       </defs>
                       <rect width="400" height="250" fill="#E9F2EF"/>
                       <!-- Oblate Spheroidal Vitreous Domain -->
-                      <ellipse cx="205" cy="132" rx="150" ry="104" fill="#CFE1DC" stroke="#1F3231" stroke-width="2.5"/>
+                      <ellipse cx="205" cy="132" rx="150" ry="104" fill="#CFE1DC" stroke="#351319" stroke-width="2.5"/>
                       <!-- Soft concentration gradient, clipped naturally to the chamber silhouette -->
                       <ellipse id="s6-drug-cloud" cx="205" cy="132" rx="148" ry="102" fill="url(#s6-drug-gradient)" opacity="0.95"/>
 
                       <!-- Reflecting Anterior Lens Proxy -->
-                      <ellipse cx="341" cy="132" rx="14" ry="42" fill="#FFFFFF" stroke="#1F3231" stroke-width="2.2"/>
-                      <text x="341" y="80" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1F3231">Lens (Zero Flux)</text>
+                      <ellipse cx="341" cy="132" rx="14" ry="42" fill="#FFFFFF" stroke="#351319" stroke-width="2.2"/>
+                      <text x="341" y="80" text-anchor="middle" font-size="10.5" font-weight="700" fill="#351319">Lens (Zero Flux)</text>
 
                       <!-- Posterior Macular Patch -->
-                      <path d="M 71 108 Q 67 132, 71 156" fill="none" stroke="#E06D53" stroke-width="7.5" stroke-linecap="round"/>
-                      <text x="36" y="135" text-anchor="middle" font-size="10.5" font-weight="700" fill="#C8583F">Macula</text>
+                      <path d="M 71 108 Q 67 132, 71 156" fill="none" stroke="#9F4149" stroke-width="7.5" stroke-linecap="round"/>
+                      <text x="36" y="135" text-anchor="middle" font-size="10.5" font-weight="700" fill="#86333B">Macula</text>
 
                       <!-- Injection Syringe -->
                       <g transform="translate(310, 25) rotate(145)">
-                        <rect x="0" y="6" width="48" height="14" rx="3" fill="#FFFFFF" stroke="#1F3231" stroke-width="1.8"/>
+                        <rect x="0" y="6" width="48" height="14" rx="3" fill="#FFFFFF" stroke="#351319" stroke-width="1.8"/>
                         <rect x="7" y="9" width="24" height="8" fill="#D99B26"/>
-                        <line x1="-12" y1="13" x2="0" y2="13" stroke="#1F3231" stroke-width="2.5"/>
-                        <line x1="48" y1="13" x2="82" y2="13" stroke="#1F3231" stroke-width="1.8"/>
+                        <line x1="-12" y1="13" x2="0" y2="13" stroke="#351319" stroke-width="2.5"/>
+                        <line x1="48" y1="13" x2="82" y2="13" stroke="#351319" stroke-width="1.8"/>
                       </g>
 
                       <!-- Small injection marker fades away as the drug clears -->
-                      <circle id="s6-bolus" cx="235" cy="61" r="6" fill="#D99B26" stroke="#1F3231" stroke-width="1.8"/>
-                      <text id="s6-bolus-label" x="235" y="43" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1F3231">500 &mu;g Bolus</text>
+                      <circle id="s6-bolus" cx="235" cy="61" r="6" fill="#D99B26" stroke="#351319" stroke-width="1.8"/>
+                      <text id="s6-bolus-label" x="235" y="43" text-anchor="middle" font-size="10.5" font-weight="700" fill="#351319">500 &mu;g Bolus</text>
 
                       <!-- Diffusion Flux Arrows toward Macula -->
-                      <line x1="152" y1="126" x2="94" y2="130" stroke="#1F3231" stroke-width="1.8" stroke-dasharray="3 3"/>
-                      <polygon points="88,130 96,126 96,134" fill="#1F3231"/>
+                      <line x1="152" y1="126" x2="94" y2="130" stroke="#351319" stroke-width="1.8" stroke-dasharray="3 3"/>
+                      <polygon points="88,130 96,126 96,134" fill="#351319"/>
                     </svg>
                     <div class="scene-timeline" role="group" aria-label="Treatment development timeline">
                       <button type="button" class="active" aria-pressed="true" onclick="setScene6Day(0,this)">Day 0</button>
@@ -524,10 +453,10 @@
             <!-- TRANSITION DIVIDER -->
 
             <!-- SCENE 07 (TOTALLY BEIGE): PATIENT DIFFERENCES -->
- <article class="story-scene theme-green" id="scene-07" data-bg="#C7D7D2" data-label="Scene 07 • Patient Differences" data-light="#C7D7D2" data-dark="#1B302D">
+ <article class="story-scene theme-rose" id="scene-07" data-bg="#F3DCD8" data-label="Scene 07 • Patient Differences" data-light="#F3DCD8" data-dark="#38202A">
               <div class="scene-inner-wrap">
                 <div class="chapter-heading"><div class="chapter-index"><span class="chapter-kicker">CHAPTER</span><span class="chapter-number">07</span></div><span class="chapter-name">Different Eyes, Different Timelines</span></div>
-                <h2 class="scene-title">Mohsen's eye holds the medicine for 36 days. His neighbor's drains it in 19.</h2>
+                <h2 class="scene-title">Why can the same dose last longer in one eye?</h2>
 
                 <div class="scene-grid">
                   <div class="inner-frame">
@@ -536,10 +465,10 @@
 
                   <div class="narrative-col">
                     <p>
-                      Standard hospital protocols prescribe fixed injection schedules (every 4 or 8 weeks) for everyone.
+                      Imagine Mohsen and his neighbor receive the same dose on the same day. Their eyes may clear the medicine at different rates.
                     </p>
                     <p>
-                      Yet Mohsen has an intact natural lens and dense vitreous gel that retards drug washout. His neighbor had cataract surgery with an artificial intraocular lens, enabling anterior currents to clear the drug nearly twice as fast.
+                      These two fictional examples illustrate how clearance affects the time a drug stays above a reference level. Select either example to compare them.
                     </p>
 
                     <div class="control-row">
@@ -555,7 +484,7 @@
                     <span class="drawer-arrow">+</span>
                   </button>
                   <div class="drawer-content" id="drawer-s7">
-                    <strong>Clinical Half-life Disparity:</strong> Ranibizumab vitreous half-life (<em>t</em><sub>1/2</sub>) ranges from 2.4 to 9.0 days across patient eyes depending on axial length, vitreous liquefaction, and lens status. Fixed-interval schedules undertreat rapid clearers and overtreat slow clearers.
+                    <strong>Vitreous half-life</strong> measures how long it takes for half the drug to leave the vitreous. Local exposure depends on how much reaches the target and how long its concentration stays above the reference level.
                   </div>
                 </div>
               </div>
@@ -564,10 +493,10 @@
             <!-- TRANSITION DIVIDER -->
 
             <!-- SCENE 08 (TOTALLY GREEN): REAL INTERACTIVE CLINICAL EXPOSURE GRAPH -->
-            <article class="story-scene theme-beige" id="scene-08" data-bg="#F7F4EC" data-label="Scene 08 • The Digital Twin Solution" data-light="#F7F4EC" data-dark="#222927">
+            <article class="story-scene theme-beige" id="scene-08" data-bg="#FFF4E9" data-label="Scene 08 • The Digital Twin Solution" data-light="#FFF4E9" data-dark="#27161C">
               <div class="scene-inner-wrap">
                 <div class="chapter-heading"><div class="chapter-index"><span class="chapter-kicker">CHAPTER</span><span class="chapter-number">08</span></div><span class="chapter-name">The Digital Twin</span></div>
-                <h2 class="scene-title">1,000 virtual eye simulations train a millisecond AI predictor for every patient.</h2>
+                <h2 class="scene-title">Can a model predict exposure without repeating the simulation?</h2>
 
                 <div class="scene-grid">
                   <div class="inner-frame" style="position:relative;">
@@ -577,16 +506,16 @@
 
                   <div class="narrative-col">
                     <p>
-                      By solving spatiotemporal partial differential equations across patient-specific eye dimensions, we calculate the precise day macular concentration drops below protective threshold <em>C</em><sub>ref</sub>.
+                      The PDE solver tracks concentration across the eye. A Gaussian process learns to predict the total time at or above the study reference of 0.12 µg/mL.
                     </p>
                     <p>
-                      Select patient profiles below to inspect their real concentration curves and hover over the graph to inspect exact exposure days:
+                      Compare the illustrative curves below. For a numerical simulation, open the Eye lab.
                     </p>
 
                     <div class="control-row">
-                      <button class="control-btn active" id="btnGraphMohsen" onclick="selectGraphPatient('mohsen')">Mohsen (36-Day Coverage)</button>
-                      <button class="control-btn" id="btnGraphNeighbor" onclick="selectGraphPatient('neighbor')">Neighbor (19-Day Fast Washout)</button>
-                      <button class="control-btn" id="btnGraphMyope" onclick="selectGraphPatient('myope')">High Myope (48-Day Coverage)</button>
+                      <button class="control-btn active" id="btnGraphMohsen" onclick="selectGraphPatient('mohsen')">Mohsen</button>
+                      <button class="control-btn" id="btnGraphNeighbor" onclick="selectGraphPatient('neighbor')">Neighbor</button>
+                      <button class="control-btn" id="btnGraphMyope" onclick="selectGraphPatient('myope')">Longer eye</button>
                       <button class="control-btn" id="btnGraphAll" onclick="selectGraphPatient('all')">Compare All Profiles</button>
                     </div>
 
@@ -599,13 +528,13 @@
                     <span class="drawer-arrow">+</span>
                   </button>
                   <div class="drawer-content" id="drawer-s8">
-                    <strong>Surrogate Pipeline:</strong> High-resolution 2D/3D FEM PDE simulations require 10&ndash;30 minutes per ocular geometry. By sampling 1,000 Latin Hypercube points across 6 physiological inputs, a Gaussian Process / XGBoost surrogate predicts 60-day exposure profiles in 1.8 milliseconds (18,000&times; speedup).
+                    <strong>Surrogate Pipeline:</strong> We used 800 simulations to develop the Gaussian process model and reserved 200 for testing. It predicts exposure duration from six inputs.
                   </div>
                 </div>
                 <div class="scene-tab-links" aria-label="Explore other app tabs">
                   <div class="story-finish-marker">STORY COMPLETE &middot; 08 / 08</div>
-                  <button class="btn btn-primary" type="button" onclick="switchTab('simulator')">Open 3D Lab tab &rarr;</button>
-                  <button class="btn scene-tab-secondary" type="button" onclick="switchTab('math')">Open Equations tab &rarr;</button>
+                  <button class="btn btn-primary" type="button" onclick="switchTab('simulator')">Open Eye lab &rarr;</button>
+                  <button class="btn scene-tab-secondary" type="button" onclick="switchTab('math')">Explore equations &rarr;</button>
                 </div>
               </div>
             </article>
@@ -621,9 +550,9 @@
         <section id="tab-math" class="tab-panel">
           <div class="card" style="margin-bottom: 20px;">
             <span class="eyebrow">Mathematical Formulation</span>
-            <h2 style="font-size: 1.55rem; margin-bottom: 6px;">Governing Equations Paired Side-by-Side with Symbols</h2>
+            <h2 style="font-size: 1.55rem; margin-bottom: 6px;">Transport equations</h2>
             <p style="font-size: 14px; color: var(--text-muted);">
-              Each card presents the mathematical equation and plain-language summary on the left, paired directly with every symbol's physical definition, units, exploration range, and effect on final exposure duration <strong>T</strong> on the right.
+              Explore the model from eye geometry to exposure duration.
             </p>
 
             <div class="filter-bar">
@@ -648,24 +577,23 @@
         <section id="tab-simulator" class="tab-panel">
           <div class="card sim-header">
             <div>
-              <span class="eyebrow">One modeled dose, followed through time</span>
-              <h2 style="font-size: 1.45rem;">Where does the medicine travel?</h2>
+              <span class="eyebrow">PDE simulation</span>
+              <h2 style="font-size: 1.45rem;">Eye lab</h2>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:8px;">
               <label class="auto-solve-toggle"><input id="auto-solve-on-change" type="checkbox" checked onchange="toggleAutoSolve(this.checked)"> Recalculate on changes</label>
               <button class="btn btn-primary" id="btn-run-pde" onclick="runPdeSolver()">Run scenario</button>
-              <button class="btn btn-dark" id="btn-play-pause" onclick="toggleSimPlay()">Play timeline</button>
-              <button class="btn" onclick="resetSimBaseline()">Reference eye</button>
+
+
             </div>
           </div>
 
           <!-- Clinical Scenario Presets -->
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:16px;">
-            <span style="font-size:12px; font-weight:700; color:var(--text-muted); margin-right:4px;">Explore a scenario:</span>
+          <div class="scenario-row" role="group" aria-label="Scenarios">
             <button class="btn" onclick="applySimPreset('baseline')">Reference eye</button>
             <button class="btn" onclick="applySimPreset('fast')">Faster clearance</button>
             <button class="btn" onclick="applySimPreset('myopic')">Longer eye</button>
-            <button class="btn" onclick="applySimPreset('posterior')">Injection nearer the target</button>
+            <button class="btn" onclick="applySimPreset('posterior')">Nearer injection</button>
           </div>
 
           <div class="sim-layout">
@@ -732,7 +660,7 @@
                 </div>
                 <input id="in-rho" type="range" min="0.10" max="0.45" step="0.01" value="0.25" oninput="handleParamInput()" />
                 <div class="param-bounds mono">
-                  <span>0.10 (axis)</span>
+                  <span>0.10 (inner)</span>
                   <span>0.45 (outer)</span>
                 </div>
               </div>
@@ -759,35 +687,41 @@
               </div>
             </div>
 
-            <!-- CENTER: 3D Eye Viewport + 2D Axisymmetric Heatmap -->
+            <!-- Interactive 3D eye and FEM axial profile -->
             <div>
               <div class="viewport-card">
                 <div class="viewport-bar">
                   <div>
-                    <strong>Inside the modeled eye</strong>
-                    <span style="font-size:11px; color:var(--text-muted); margin-left:6px;">Drug concentration from the FEM model · full-eye calculation, half-eye view</span>
+                    <strong>Drug distribution</strong>
+                    <span id="viewer-message" role="status">Loading 3D eye…</span>
                   </div>
                   <div style="display:flex; gap:6px;">
-                    <label class="injection-visual-toggle"><input id="show-injection-needle" type="checkbox" checked> Show injection cue</label>
-                    <button class="btn" style="padding:5px 10px; font-size:11px;" onclick="resetView3D()">Reset View</button>
+                    <label class="injection-visual-toggle"><input id="show-injection-needle" type="checkbox" checked> Injector</label>
+                    <button class="btn" style="padding:5px 10px; font-size:11px;" onclick="window.resetEyeView?.()">Reset view</button>
                   </div>
                 </div>
 
                 <div class="canvas-3d-wrap" id="eye3d-wrap">
-                  <canvas id="eye3dCanvas" style="width:100%; height:100%; display:block;"></canvas>
-                  <div class="injection-intro-label" id="injection-intro-label" hidden>Injection illustration · solver time held at 0 d</div>
-                  <div class="day-pill mono">Day <span id="badge-day" style="color:#F4C96B;">0.0</span> / <span id="badge-horizon">60.0</span></div>
+                  <canvas id="eye3dCanvas" tabindex="0" aria-label="3D eye. Drag or use arrow keys to rotate. Use plus and minus to zoom, Home to reset."></canvas>
+                  <div class="day-pill mono">Day <span id="badge-day" style="color:#DFDECA;">0.0</span> / <span id="badge-horizon">60.0</span></div>
                 </div>
 
-                <div class="field-exploration-controls">
+                <div class="scrubber-bar">
+                  <button class="btn btn-dark" id="btn-play-pause" disabled onclick="toggleSimPlay()">Play timeline</button>
+                  <input id="time-slider" aria-label="Days since injection" type="range" min="0" max="60" step="0.5" value="0" oninput="onTimeScrub(this.value)" />
+                  <span class="mono" id="lbl-time" style="width:48px; text-align:right; font-weight:700;">0.0 d</span>
+                </div>
+                <div class="concentration-probe" id="concentration-probe" role="status">Select a point on the cutaway to inspect concentration.</div>
+                <details class="field-exploration-controls" inert>
+                  <summary>Concentration display</summary>
                   <div class="field-mode-row">
                     <div class="segmented-control" role="group" aria-label="Concentration view">
-                      <button type="button" class="active" data-field-mode="cloud" onclick="setFieldMode('cloud')">Cloud</button>
-                      <button type="button" data-field-mode="slice" onclick="setFieldMode('slice')">Slice</button>
-                      <button type="button" data-field-mode="both" onclick="setFieldMode('both')">Both</button>
+                      <button type="button" class="active" data-field-mode="cloud" onclick="window.setFieldMode?.('cloud')">Cloud</button>
+                      <button type="button" data-field-mode="slice" onclick="window.setFieldMode?.('slice')">Slice</button>
+                      <button type="button" data-field-mode="both" onclick="window.setFieldMode?.('both')">Both</button>
                     </div>
-                    <label><input id="half-eye-clip" type="checkbox" checked onchange="setHalfEyeClip(this.checked)"> Half-eye cutaway</label>
-                    <label><input id="show-cref-contour" type="checkbox" onchange="setCrefContour(this.checked)"> C<sub>ref</sub> concentration contour</label>
+                    <label><input id="half-eye-clip" type="checkbox" checked onchange="window.setHalfEyeClip?.(this.checked)"> Half-eye cutaway</label>
+                    <label><input id="show-cref-contour" type="checkbox" onchange="window.setCrefContour?.(this.checked)"> C<sub>ref</sub> concentration contour</label>
                   </div>
                   <div class="field-appearance-row">
                     <label for="cloud-opacity">Cloud opacity <input id="cloud-opacity" type="range" min="0" max="100" value="68"></label>
@@ -811,8 +745,7 @@
                     </label>
                     <span class="visual-control-note">Visual controls only</span>
                   </div>
-                  <div class="concentration-probe" id="concentration-probe" role="status">Click the cutaway to inspect concentration at a point.</div>
-                </div>
+                </details>
 
                 <div class="legend-overlay">
                   <div class="legend-scale">
@@ -823,20 +756,15 @@
                     </div>
                   </div>
                   <div class="legend-markers">
-                    <span><i class="legend-dot" style="background:#cbd7dc;"></i>One representative injection cue · the axisymmetric FEM source revolves as a ring</span>
+                    <span><i class="legend-dot" style="background:#9F4149;"></i>Illustrative injector · the axisymmetric model averages the dose around the axis</span>
                     <span class="contour-legend-item" id="contour-legend-item"><i class="legend-dot" style="background:#a9e8e1;"></i>C<sub>ref</sub> concentration contour</span>
                   </div>
-                    <small class="legend-note">The displayed field, slice, and curves use the same loaded FEM run. Half-eye clipping affects display only. The solve uses a full spheroid and does not subtract the anatomical lens.</small>
+                    <small class="legend-note">The calculation uses a full spheroid with an on-axis target representing the macula. The anatomical layers are illustrative.</small>
                 </div>
 
-                <div class="scrubber-bar">
-                  <strong>Time t:</strong>
-                  <input id="time-slider" type="range" min="0" max="60" step="0.5" value="0" oninput="onTimeScrub(this.value)" />
-                  <span class="mono" id="lbl-time" style="width:48px; text-align:right; font-weight:700;">0.0 d</span>
-                </div>
               </div>
 
-              <details class="anatomy-controls" open>
+              <details class="anatomy-controls">
                 <summary>Anatomical visibility</summary>
                 <div class="anatomy-toggle-grid">
                   <label><input type="checkbox" data-eye-layer="sclera" checked> Sclera</label>
@@ -861,7 +789,7 @@
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
                   <div>
                     <strong class="serif" style="font-size:14.5px;">Along the route to the back of the eye</strong>
-                    <div style="font-size:11px; color:var(--text-muted);">A FEM concentration slice at the injection radius · log scale · z in mm</div>
+                    <div style="font-size:11px; color:var(--text-muted);">An FEM concentration slice at the injection radius · log scale · z in mm</div>
                   </div>
                   <div class="profile-key mono">
                     <span class="profile-key-line"></span>FEM concentration
@@ -880,14 +808,14 @@
             <div>
               <div class="kpi-pair">
                 <div class="kpi-card highlight">
-                  <div class="kpi-label" style="color:var(--coral);">Time above reference level</div>
+                  <div class="kpi-label" style="color:var(--coral);">Exposure (days)</div>
                   <div class="kpi-val" id="kpi-T">—</div>
                   <div class="kpi-sub">at the modeled back-of-eye target · C<sub>ref</sub> <span id="kpi-cref">0.12</span> &mu;g/mL</div>
                 </div>
                 <div class="kpi-card">
-                  <div class="kpi-label">Time until half the modeled dose has cleared</div>
+                  <div class="kpi-label">Half-life (days)</div>
                   <div class="kpi-val" id="kpi-thalf">—</div>
-                  <div class="kpi-sub">modeled vitreous half-life · days</div>
+                  <div class="kpi-sub">Time for half the dose to clear</div>
                 </div>
               </div>
 
@@ -939,9 +867,9 @@
         <section id="tab-literature" class="tab-panel">
           <div class="card" style="margin-bottom: 20px;">
             <span class="eyebrow">Literature Synthesis &amp; Benchmarks</span>
-            <h2 style="font-size: 1.55rem; margin-bottom: 6px;">Comparison Against Prior Ocular Transport &amp; Surrogate Studies</h2>
+            <h2 style="font-size: 1.55rem; margin-bottom: 6px;">Research and benchmarks</h2>
             <p style="font-size: 14px; color: var(--text-muted);">
-              How this patient-parameterized PDE-ML framework addresses the specific methodological gaps identified across the six foundational papers in our literature review.
+              Compare the methods and findings of six studies on ocular transport and machine learning.
             </p>
 
             <div class="filter-bar">
@@ -967,7 +895,7 @@
                 <span class="mono">2.4 – 9.0 d</span>
               </div>
               <div class="bar-track">
-                <div class="bar-fill" style="left:24%; width:66%; background:#A3C2BC;"></div>
+                <div class="bar-fill" style="left:15%; width:41.25%; background:#A3C2BC;"></div>
               </div>
 
               <div style="font-size:12.5px; font-weight:700; display:flex; justify-content:space-between;">
@@ -975,7 +903,7 @@
                 <span class="mono">2.7 – 4.4 d</span>
               </div>
               <div class="bar-track">
-                <div class="bar-fill" style="left:27%; width:17%; background:#5F8278;"></div>
+                <div class="bar-fill" style="left:16.875%; width:10.625%; background:#84595A;"></div>
               </div>
 
               <div style="font-size:12.5px; font-weight:700; display:flex; justify-content:space-between;">
@@ -983,19 +911,19 @@
                 <span class="mono">3.1 – 5.2 d</span>
               </div>
               <div class="bar-track">
-                <div class="bar-fill" style="left:31%; width:21%; background:#D99B26;"></div>
+                <div class="bar-fill" style="left:19.375%; width:13.125%; background:#D99B26;"></div>
               </div>
 
               <div style="font-size:12.5px; font-weight:700; color:var(--coral); display:flex; justify-content:space-between;">
                 <span>This PDE Framework (1,000 LHS Parameter Sets)</span>
-                <span class="mono" id="lit-live-thalf">2.1 – 5.8 d (Live: 3.42 d)</span>
+                <span class="mono" id="lit-live-thalf">3.84 – 15.08 d</span>
               </div>
               <div class="bar-track" style="border-color: rgba(224,109,83,0.45);">
-                <div class="bar-fill" style="left:21%; width:37%; background:var(--coral);"></div>
+                <div class="bar-fill" style="left:24.03%; width:70.24%; background:var(--coral);"></div>
               </div>
 
               <div class="mono" style="display:flex; justify-content:space-between; font-size:10.5px; color:var(--text-muted);">
-                <span>0 d</span><span>2.5 d</span><span>5.0 d</span><span>7.5 d</span><span>10.0 d</span>
+                <span>0 d</span><span>4 d</span><span>8 d</span><span>12 d</span><span>16 d</span>
               </div>
             </div>
 
@@ -1036,16 +964,16 @@
                       <td>Regularized linear/quadratic benchmark</td>
                     </tr>
                     <tr>
-                      <td><strong>GPR (ARD Mat&eacute;rn 5/2)</strong></td>
+                      <td><strong style="color:var(--coral);">GPR (ARD Mat&eacute;rn 5/2)</strong></td>
                       <td>Smooth nonlinear</td>
                       <td class="mono">~0.5 ms</td>
-                      <td>Smooth interpolation with length-scale ARD</td>
+                      <td>Selected surrogate for exposure prediction and Sobol analysis</td>
                     </tr>
                     <tr>
-                      <td><strong style="color:var(--coral);">XGBoost Regressor</strong></td>
+                      <td><strong>XGBoost Regressor</strong></td>
                       <td>Gradient-boosted trees</td>
                       <td class="mono">~0.2 ms</td>
-                      <td>Nonlinear interaction capture &amp; Sobol analysis</td>
+                      <td>Nonlinear comparison model</td>
                     </tr>
                   </tbody>
                 </table>
@@ -1088,7 +1016,7 @@
               <div class="step-card">
                 <div class="mono" style="font-size:10.5px; font-weight:700; color:var(--coral);">STEP 06</div>
                 <strong style="font-size:13px; display:block; margin:3px 0;">Sobol Sensitivity</strong>
-                <div style="font-size:12px; color:var(--text-muted);">Global first- and total-order Sobol indices across 8,192 surrogate runs.</div>
+                <div style="font-size:12px; color:var(--text-muted);">Estimate first- and total-order Sobol indices for the six model inputs.</div>
               </div>
             </div>
           </div>
@@ -1099,10 +1027,10 @@
   </div>
 
   <script type="importmap">
-    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+    {"imports":{"three":"./assets/three-0.180.0/build/three.module.min.js","three/addons/":"./assets/three-0.180.0/examples/jsm/"}}
   </script>
-  <script src="app.js"></script>
-  <script type="module" src="eye3d.js"></script>
+  <script src="app.js?v=orbit"></script>
+  <script src="atlas.js"></script>
   <script type="module" src="../ML_Integration/web/solver-panel.js"></script>
 </body>
 </html>

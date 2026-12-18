@@ -500,10 +500,10 @@ function drawTwoPatients() {
   ctx.font = 'bold 15px Georgia, serif'; ctx.textAlign = 'center';
   ctx.fillText('Mohsen', aX, 65);
   ctx.font = 'bold 2rem ui-monospace, monospace'; ctx.fillStyle = '#813840';
-  ctx.fillText('36 Days', aX, 130);
+  ctx.fillText('Slower', aX, 130);
   ctx.font = '12px sans-serif'; ctx.fillStyle = isDark ? '#D6B6B8' : '#6E4F51';
-  ctx.fillText('Dense Gel \u2022 Natural Lens', aX, 165);
-  ctx.fillText('Washout Retarded', aX, 185);
+  ctx.fillText('Drug clearance', aX, 165);
+  ctx.fillText('Longer exposure', aX, 185);
 
   // Patient B: Neighbor
   const bX = w * 0.72;
@@ -515,10 +515,10 @@ function drawTwoPatients() {
   ctx.font = 'bold 15px Georgia, serif'; ctx.textAlign = 'center';
   ctx.fillText('Neighbor', bX, 65);
   ctx.font = 'bold 2rem ui-monospace, monospace'; ctx.fillStyle = '#86333B';
-  ctx.fillText('19 Days', bX, 130);
+  ctx.fillText('Faster', bX, 130);
   ctx.font = '12px sans-serif'; ctx.fillStyle = isDark ? '#D6B6B8' : '#6E4F51';
-  ctx.fillText('Cataract IOL \u2022 Fast Clearance', bX, 165);
-  ctx.fillText('Drug Drains in Half Time', bX, 185);
+  ctx.fillText('Drug clearance', bX, 165);
+  ctx.fillText('Shorter exposure', bX, 185);
 }
 
 function highlightPatient(patient) {
@@ -533,10 +533,18 @@ function highlightPatient(patient) {
 }
 
 // =========================================================================
-// CANVAS 8: REAL INTERACTIVE CLINICAL EXPOSURE GRAPH
+// CANVAS 8: ILLUSTRATIVE EXPOSURE PROFILES
 // =========================================================================
 let hoverGraphDay = null;
 
+const storyProfiles = {
+  mohsen: {name: 'Mohsen', color: '#813840', concentration: d => 13.5 * Math.exp(-d / 9.2) * (1 - Math.exp(-d / 1.1))},
+  neighbor: {name: 'Neighbor', color: '#ad5156', concentration: d => 12 * Math.exp(-d / 4.4) * (1 - Math.exp(-d / 0.8))},
+  myope: {name: 'Longer eye', color: '#50716e', concentration: d => 9.8 * Math.exp(-d / 12.8) * (1 - Math.exp(-d / 1.6))}
+};
+function visibleProfiles() {
+  return graphPatient === 'all' ? Object.values(storyProfiles) : [storyProfiles[graphPatient]];
+}
 function drawExposureGraph() {
   const c = document.getElementById('canvasExposureGraph');
   if (!c) return;
@@ -555,9 +563,9 @@ function drawExposureGraph() {
   function toX(day) { return padL + (day / 60) * graphW; }
   function toY(conc) { return padT + graphH - (conc / 12) * graphH; }
 
-  const threshY = toY(0.7);
+  const threshY = toY(0.12);
 
-  // Shaded Therapeutic Protection Zone
+  // Region above the study reference
   ctx.fillStyle = isDark ? 'rgba(46, 111, 101, 0.16)' : 'rgba(94, 187, 169, 0.15)';
   ctx.fillRect(padL, padT, graphW, threshY - padT);
 
@@ -581,7 +589,7 @@ function drawExposureGraph() {
     ctx.fillText(cVal.toFixed(0), padL - 8, y + 3);
   }
 
-  // Minimum Effective Threshold Line
+  // Reference concentration
   ctx.strokeStyle = '#9F4149';
   ctx.lineWidth = 1.8;
   ctx.setLineDash([5, 4]);
@@ -594,22 +602,9 @@ function drawExposureGraph() {
   ctx.fillStyle = '#9F4149';
   ctx.font = 'bold 10px sans-serif';
   ctx.textAlign = 'right';
-  ctx.fillText('Minimum Effective Threshold (C_ref = 0.05 \u00B5g/mL)', padL + graphW - 6, threshY - 6);
+  ctx.fillText('Study reference (C_ref = 0.12 \u00B5g/mL)', padL + graphW - 6, threshY - 6);
 
-  // Mathematical Model Exposure Functions
-  function concMohsen(d) {
-    if (d <= 0) return 0;
-    return 13.5 * Math.exp(-d / 9.2) * (1 - Math.exp(-d / 1.1));
-  }
-  function concNeighbor(d) {
-    if (d <= 0) return 0;
-    return 12.0 * Math.exp(-d / 4.4) * (1 - Math.exp(-d / 0.8));
-  }
-  function concMyope(d) {
-    if (d <= 0) return 0;
-    return 9.8 * Math.exp(-d / 12.8) * (1 - Math.exp(-d / 1.6));
-  }
-
+  // Illustrative profiles
   function plotCurve(fn, color, width, dash = []) {
     ctx.strokeStyle = color;
     ctx.lineWidth = width;
@@ -625,14 +620,8 @@ function drawExposureGraph() {
     ctx.setLineDash([]);
   }
 
-  if (graphPatient === 'all' || graphPatient === 'myope') {
-    plotCurve(concMyope, '#9B51E0', graphPatient === 'myope' ? 3.5 : 2, [3, 3]);
-  }
-  if (graphPatient === 'all' || graphPatient === 'neighbor') {
-    plotCurve(concNeighbor, '#9F4149', graphPatient === 'neighbor' ? 3.5 : 2, [5, 4]);
-  }
-  if (graphPatient === 'all' || graphPatient === 'mohsen') {
-    plotCurve(concMohsen, '#813840', 3.8);
+  for (const profile of visibleProfiles()) {
+    plotCurve(profile.concentration, profile.color, graphPatient === 'all' ? 2.6 : 3.5);
   }
 
   // Fixed 28-Day Protocol Marker Line
@@ -673,14 +662,15 @@ function drawExposureGraph() {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    const valM = concMohsen(hoverGraphDay);
-    const dotY = toY(valM);
-    ctx.fillStyle = '#813840';
-    ctx.strokeStyle = '#FFFFFF';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(hX, dotY, 6, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
+    for (const profile of visibleProfiles()) {
+      ctx.fillStyle = profile.color;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(hX, toY(profile.concentration(hoverGraphDay)), 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
   }
 }
 
@@ -710,9 +700,9 @@ function initGraphInteraction() {
   const tip = document.getElementById('graphTooltip');
   if (!c || !tip) return;
 
-  c.addEventListener('mousemove', (e) => {
+  c.addEventListener('pointermove', (e) => {
     const rect = c.getBoundingClientRect();
-    const x = e.clientX - rect.left;
+    const x = (e.clientX - rect.left) * c.width / rect.width;
     const padL = 60, padR = 30;
     const graphW = c.width - padL - padR;
 
@@ -721,10 +711,12 @@ function initGraphInteraction() {
       drawExposureGraph();
 
       tip.style.display = 'block';
-      tip.style.left = `${e.clientX + 14}px`;
-      tip.style.top = `${e.clientY - 28}px`;
-      const mConc = (hoverGraphDay <= 0) ? 0 : 13.5 * Math.exp(-hoverGraphDay / 9.2) * (1 - Math.exp(-hoverGraphDay / 1.1));
-      tip.innerHTML = `<strong>Day ${hoverGraphDay.toFixed(1)}</strong><br>Mohsen: ${mConc.toFixed(2)} \u00B5g/mL<br><span style="color:${mConc >= 0.7 ? '#E6A4A5' : '#FFAAA6'}">${mConc >= 0.7 ? 'Therapeutic Coverage' : 'Risk of Fluid Re-accumulation'}</span>`;
+      const lines = visibleProfiles().map(profile =>
+        `${profile.name}: ${profile.concentration(hoverGraphDay).toFixed(2)} µg/mL`);
+      tip.innerHTML = `<strong>Day ${hoverGraphDay.toFixed(1)}</strong><br>${lines.join('<br>')}`;
+      const frame = tip.offsetParent.getBoundingClientRect();
+      tip.style.left = Math.max(0, Math.min(frame.width - tip.offsetWidth, e.clientX - frame.left + 10)) + 'px';
+      tip.style.top = Math.max(0, e.clientY - frame.top - tip.offsetHeight - 10) + 'px';
     } else {
       hoverGraphDay = null;
       tip.style.display = 'none';
@@ -732,7 +724,7 @@ function initGraphInteraction() {
     }
   });
 
-  c.addEventListener('mouseleave', () => {
+  c.addEventListener('pointerleave', () => {
     hoverGraphDay = null;
     const tip = document.getElementById('graphTooltip');
     if (tip) tip.style.display = 'none';
@@ -789,6 +781,7 @@ function initDynamicSceneScroll() {
   }
 
   const updateActiveScene = () => {
+    if (activeTab !== 'story') return;
     const isDark = (currentTheme === 'dark');
     const midpoint = window.innerHeight * 0.45;
     const colors = scenes.map(scene => isDark
@@ -909,10 +902,12 @@ function redrawAllStoryCanvases() {
     // =========================================================================
     let activeTab = 'story';
 
-    function switchTab(tabId) {
+    function switchTab(tabId, record = true) {
+      if (!document.getElementById('tab-' + tabId)) return;
+      if (record && location.hash !== '#' + tabId) history.pushState(null, '', '#' + tabId);
       activeTab = tabId;
+      window.scrollTo(0, 0);
       if (tabId === 'story') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
         requestAnimationFrame(initDynamicSceneScroll);
       }
 
@@ -923,15 +918,13 @@ function redrawAllStoryCanvases() {
       document.querySelectorAll('.rail-btn').forEach(btn => {
         const isMatch = btn.id === 'rail-' + tabId;
         btn.classList.toggle('active', isMatch);
-        btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
-      });
-
-      document.querySelectorAll('.mob-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.id === 'mob-' + tabId);
+        if (isMatch) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
       });
 
       if (tabId === 'simulator') {
         requestAnimationFrame(() => {
+          loadEyeViewer();
           resizeAllSimCanvases();
           const runButton = document.getElementById('btn-run-pde');
           if (!femResult && runButton && !runButton.disabled) runPdeSolver();
@@ -1329,24 +1322,27 @@ function redrawAllStoryCanvases() {
 
     let simTime = 0.0;
     let simPlaying = false;
-    let slice3D = true;
     let lastStoryDay = -1;
 
     function displayedCref() {
       return femResult?.fixed_parameters?.C_ref ?? CONST.Cref;
     }
 
-    // Legacy camera state is retained for the non-WebGL fallback; concentration is shown by the FEM viewer.
-    let cam3D = { yaw: 0.55, pitch: 0.26, zoom: 1.0 };
-    let dragging3D = false;
-    let lastMouse = { x: 0, y: 0 };
-    window.addEventListener('ocudose-intro-complete', () => {
-      if (!femResult) return;
-      simPlaying = false;
-      const playButton = document.getElementById('btn-play-pause');
-      playButton.disabled = false;
-      playButton.textContent = 'Play';
-    });
+    let eyeLoading;
+    function loadEyeViewer() {
+      if (eyeLoading) return;
+      const message = document.getElementById('viewer-message');
+      eyeLoading = import('./eye3d.js').then(async viewer => {
+        await viewer.eyeReady;
+        if (femResult) window.setEyeField(femResult);
+        window.updateEyeParameters(params, simTime);
+        message.textContent = matchMedia('(pointer: coarse)').matches ? 'Drag to rotate · Pinch to zoom' : 'Drag to rotate · Scroll to zoom';
+        document.querySelector('.field-exploration-controls').inert = false;
+      }).catch(error => {
+        message.textContent = '3D viewer unavailable. Enable WebGL and reload the page.';
+        console.error(error);
+      });
+    }
 
     function solvePDE() {
       const { a, D, Pant, Ppost, rho, q } = params;
@@ -1532,7 +1528,7 @@ function redrawAllStoryCanvases() {
       }
 
       const litHalf = document.getElementById('lit-live-thalf');
-      if (litHalf) litHalf.textContent = metrics.thalf === null ? '2.1 – 5.8 d (Run FEM for current result)' : `2.1 – 5.8 d (Live FEM: ${metrics.thalf.toFixed(2)} d)`;
+      if (litHalf) litHalf.textContent = metrics.thalf === null ? '3.84 – 15.08 d' : `3.84 – 15.08 d (Live FEM: ${metrics.thalf.toFixed(2)} d)`;
     }
 
     function invalidatePdeResult() {
@@ -1657,12 +1653,11 @@ function redrawAllStoryCanvases() {
         simTime = 0.0;
         simPlaying = false;
         const playButton = document.getElementById('btn-play-pause');
-        playButton.disabled = Boolean(window.startEyeIntroduction);
+        playButton.disabled = false;
         playButton.textContent = 'Play';
         updateKPIs();
         if (window.setEyeField) window.setEyeField(result);
         if (window.updateEyeParameters) window.updateEyeParameters(params, simTime);
-        if (window.startEyeIntroduction) window.startEyeIntroduction();
         const elapsed = ((performance.now() - started) / 1000).toFixed(1);
         runStatus.textContent = output.status === 'resolved'
           ? `This modeled dose was followed for ${output.horizon.toFixed(0)} days; the calculated field fell below the selected reference level.`
@@ -1761,137 +1756,6 @@ function redrawAllStoryCanvases() {
       simPlaying = false;
       document.getElementById('btn-play-pause').textContent = 'Play';
       renderSimFrame();
-    }
-
-    function toggleSlice3D() {
-      slice3D = !slice3D;
-      document.getElementById('btn-slice').textContent = slice3D ? 'Cross-Section: ON' : 'Cross-Section: OFF';
-      render3DEye(simTime);
-    }
-
-    function resetView3D() {
-      if (window.resetEyeView) {
-        window.resetEyeView();
-        return;
-      }
-      cam3D = { yaw: 0.55, pitch: 0.26, zoom: 1.0 };
-      render3DEye(simTime);
-    }
-
-    // Native 3D Perspective Projection Renderer for the Oblate Eye
-    function project3D(x, y, z, w, h) {
-      const cy = Math.cos(cam3D.yaw), sy = Math.sin(cam3D.yaw);
-      const cp = Math.cos(cam3D.pitch), sp = Math.sin(cam3D.pitch);
-
-      // Rotate around Y (vertical) then X
-      const x1 = x * cy - z * sy;
-      const z1 = x * sy + z * cy;
-      const y2 = y * cp - z1 * sp;
-      const z2 = y * sp + z1 * cp;
-
-      const fov = 44;
-      const scale = ((Math.min(w, h) * 0.42) / 12.5) * cam3D.zoom * (fov / (fov + z2));
-      return {
-        sx: w * 0.5 + x1 * scale,
-        sy: h * 0.52 - y2 * scale,
-        depth: z2,
-        scale
-      };
-    }
-
-    function render3DEye(t) {
-      if (window.updateEyeParameters) {
-        window.updateEyeParameters(params, t);
-        return;
-      }
-      const canvas = document.getElementById('eye3dCanvas');
-      if (!canvas) return;
-      const rect = canvas.parentElement.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
-        canvas.width = Math.floor(rect.width * dpr);
-        canvas.height = Math.floor(rect.height * dpr);
-      }
-
-      const ctx = canvas.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const w = rect.width;
-      const h = rect.height;
-      ctx.clearRect(0, 0, w, h);
-      const isDark = currentTheme === 'dark';
-
-      const { a, D, rho, q } = params;
-      const { b, RL, alpha, sigma, M0 } = CONST;
-
-      // 1. Draw Wireframe Meridian & Latitude Rings of Oblate Spheroid (x=r*cos, y=z_axial, z=r*sin)
-      const maxPhi = slice3D ? Math.PI * 1.45 : Math.PI * 2;
-      ctx.strokeStyle = isDark ? 'rgba(205, 226, 219, 0.20)' : 'rgba(31, 50, 49, 0.16)';
-      ctx.lineWidth = 1.1;
-
-      // Latitude rings
-      for (let lat = -0.8; lat <= 0.85; lat += 0.4) {
-        const yPos = a * lat;
-        const rRing = b * Math.sqrt(Math.max(0, 1 - lat * lat));
-        ctx.beginPath();
-        for (let s = 0; s <= 40; s++) {
-          const phi = (s / 40) * maxPhi;
-          const p = project3D(rRing * Math.cos(phi), yPos, rRing * Math.sin(phi), w, h);
-          if (s === 0) ctx.moveTo(p.sx, p.sy);
-          else ctx.lineTo(p.sx, p.sy);
-        }
-        ctx.stroke();
-      }
-
-      // Longitude meridians
-      for (let m = 0; m < 8; m++) {
-        const phi = (m / 8) * maxPhi;
-        ctx.beginPath();
-        for (let s = 0; s <= 32; s++) {
-          const theta = -Math.PI / 2 + (s / 32) * Math.PI;
-          const rVal = b * Math.cos(theta);
-          const yVal = a * Math.sin(theta);
-          const p = project3D(rVal * Math.cos(phi), yVal, rVal * Math.sin(phi), w, h);
-          if (s === 0) ctx.moveTo(p.sx, p.sy);
-          else ctx.lineTo(p.sx, p.sy);
-        }
-        ctx.stroke();
-      }
-
-      // 2. Anterior Exit Ring (P_ant at y = alpha * a)
-      const yAnt = alpha * a;
-      const rAnt = b * Math.sqrt(Math.max(0.05, 1 - alpha * alpha));
-      ctx.strokeStyle = '#3B9A8C';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      for (let s = 0; s <= 44; s++) {
-        const phi = (s / 44) * Math.PI * 2;
-        const p = project3D(rAnt * Math.cos(phi), yAnt, rAnt * Math.sin(phi), w, h);
-        if (s === 0) ctx.moveTo(p.sx, p.sy);
-        else ctx.lineTo(p.sx, p.sy);
-      }
-      ctx.stroke();
-
-      // 3. Anterior Lens Proxy (blue-tinted ellipsoid cap at top y = a * 0.92)
-      const lensP = project3D(0, a * 0.92, 0, w, h);
-      ctx.fillStyle = 'rgba(94, 140, 179, 0.72)';
-      ctx.strokeStyle = isDark ? '#C8D9D3' : '#351319';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.ellipse(lensP.sx, lensP.sy, RL * lensP.scale, RL * 0.36 * lensP.scale, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // 4. Posterior Macular Target Patch (coral disc at bottom y = -a)
-      const macP = project3D(0, -a, 0, w, h);
-      ctx.fillStyle = '#9F4149';
-      ctx.strokeStyle = isDark ? '#C8D9D3' : '#351319';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.ellipse(macP.sx, macP.sy, CONST.rmac * macP.scale * 1.35, CONST.rmac * macP.scale * 0.65, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // The FEM viewer owns concentration rendering. Keep this fallback anatomical only.
     }
 
     function renderHeatmap(t) {
@@ -2216,9 +2080,9 @@ function redrawAllStoryCanvases() {
     }
 
     function updateResultStory(current) {
-      const storyDay = Number(current.t.toFixed(1));
+      const storyDay = Number(current.t.toFixed(2));
       if (simPlaying) {
-        const playbackMark = Math.floor(current.t * 2);
+        const playbackMark = Math.floor(current.t * 2) / 2;
         if (playbackMark === lastStoryDay) return;
         lastStoryDay = playbackMark;
       } else {
@@ -2235,14 +2099,14 @@ function redrawAllStoryCanvases() {
       const run = femResult.metrics;
       let moment;
       if (reading >= threshold) {
-      title.textContent = isShowingPreviousScenario ? 'Showing previous scenario: target above reference' : 'The modeled target is above the reference';
-        moment = `At day ${storyDay.toFixed(1)}, the modeled level at the back-of-eye target is ${reading.toFixed(3)} µg/mL, above the selected ${threshold.toFixed(2)} µg/mL reference.`;
+      title.textContent = isShowingPreviousScenario ? 'Showing previous scenario: target above reference' : 'Above the reference';
+        moment = `At day ${storyDay.toFixed(2)}, the modeled level at the back-of-eye target is ${reading.toFixed(3)} µg/mL, above the selected ${threshold.toFixed(2)} µg/mL reference.`;
       } else if (run.t_entry !== null && current.t < run.t_entry) {
-        title.textContent = isShowingPreviousScenario ? 'Showing previous scenario: target not at reference yet' : 'The modeled dose has not reached the reference at the target yet';
-        moment = `At day ${storyDay.toFixed(1)}, the target level is ${reading.toFixed(3)} µg/mL. This run's first crossing is estimated near day ${run.t_entry.toFixed(1)}.`;
+        title.textContent = isShowingPreviousScenario ? 'Showing previous scenario: target not at reference yet' : 'Before the first crossing';
+        moment = `At day ${storyDay.toFixed(2)}, the target level is ${reading.toFixed(3)} µg/mL. This run's first crossing is estimated near day ${run.t_entry.toFixed(1)}.`;
       } else {
-        title.textContent = isShowingPreviousScenario ? 'Showing previous scenario: target below reference' : 'The modeled target is below the reference';
-        moment = `At day ${storyDay.toFixed(1)}, the modeled level at the back-of-eye target is ${reading.toFixed(3)} µg/mL, below the selected ${threshold.toFixed(2)} µg/mL reference.`;
+        title.textContent = isShowingPreviousScenario ? 'Showing previous scenario: target below reference' : 'Below the reference';
+        moment = `At day ${storyDay.toFixed(2)}, the modeled level at the back-of-eye target is ${reading.toFixed(3)} µg/mL, below the selected ${threshold.toFixed(2)} µg/mL reference.`;
       }
 
       const targetStillAboveAtEnd = run.t_exit !== null && Math.abs(run.t_exit - run.horizon) < 0.051;
@@ -2256,11 +2120,11 @@ function redrawAllStoryCanvases() {
     }
 
     function renderSimFrame() {
-      document.getElementById('badge-day').textContent = simTime.toFixed(1);
+      document.getElementById('badge-day').textContent = simTime.toFixed(2);
       document.getElementById('time-slider').value = simTime;
-      document.getElementById('lbl-time').textContent = `${simTime.toFixed(1)} d`;
+      document.getElementById('lbl-time').textContent = `${simTime.toFixed(2)} d`;
 
-      render3DEye(simTime);
+      window.updateEyeParameters?.(params, simTime);
       renderHeatmap(simTime);
       renderCurve(simTime);
     }
@@ -2269,53 +2133,6 @@ function redrawAllStoryCanvases() {
       renderSimFrame();
     }
 
-    // 3D Orbit & Zoom Interactions
-    function bind3DControls() {
-      const wrap = document.getElementById('eye3d-wrap');
-      if (!wrap) return;
-
-      wrap.addEventListener('mousedown', e => {
-        dragging3D = true;
-        lastMouse = { x: e.clientX, y: e.clientY };
-      });
-      window.addEventListener('mouseup', () => { dragging3D = false; });
-      window.addEventListener('mousemove', e => {
-        if (!dragging3D) return;
-        const dx = e.clientX - lastMouse.x;
-        const dy = e.clientY - lastMouse.y;
-        lastMouse = { x: e.clientX, y: e.clientY };
-        cam3D.yaw -= dx * 0.008;
-        cam3D.pitch = Math.max(-1.2, Math.min(1.2, cam3D.pitch + dy * 0.008));
-        render3DEye(simTime);
-      });
-
-      wrap.addEventListener('touchstart', e => {
-        if (e.touches.length === 1) {
-          dragging3D = true;
-          lastMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-        }
-      }, { passive: true });
-      wrap.addEventListener('touchend', () => { dragging3D = false; });
-      wrap.addEventListener('touchmove', e => {
-        if (!dragging3D || e.touches.length !== 1) return;
-        const dx = e.touches[0].clientX - lastMouse.x;
-        const dy = e.touches[0].clientY - lastMouse.y;
-        lastMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-        cam3D.yaw -= dx * 0.008;
-        cam3D.pitch = Math.max(-1.2, Math.min(1.2, cam3D.pitch + dy * 0.008));
-        render3DEye(simTime);
-      }, { passive: true });
-
-      wrap.addEventListener('wheel', e => {
-        e.preventDefault();
-        cam3D.zoom = Math.max(0.6, Math.min(1.8, cam3D.zoom - e.deltaY * 0.001));
-        render3DEye(simTime);
-      }, { passive: false });
-    }
-
-    // =========================================================================
-    // 5. TAB 4: LITERATURE COMPARISON MATRIX
-    // =========================================================================
     const litStudies = [
       {
         authors: 'Lamirande et al. (2024)',
@@ -2438,5 +2255,17 @@ function redrawAllStoryCanvases() {
       updateCloudLegend(CONST.Cref);
       updateKPIs();
       requestAnimationFrame(loop);
+      openLocation();
     };
 
+    function openLocation() {
+      const target = location.hash.slice(1);
+      if (document.getElementById('tab-' + target)) {
+        switchTab(target, false);
+      } else if (!target || /^scene-0[1-8]$/.test(target)) {
+        if (activeTab !== 'story') switchTab('story', false);
+        if (target) document.getElementById(target)?.scrollIntoView();
+        else window.scrollTo(0, 0);
+      }
+    }
+    window.addEventListener('popstate', openLocation);

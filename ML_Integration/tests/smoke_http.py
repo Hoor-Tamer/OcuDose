@@ -23,7 +23,8 @@ with subprocess.Popen(
             assert b"<ocudose-ml-solver" in html
             if integrated:
                 assert html.index(b'id="rail-math"') < html.index(b'id="rail-ml"') < html.index(b'id="rail-simulator"')
-                assert b'id="mob-ml"' in html and b'id="tab-ml"' in html
+                assert b'aria-controls="tab-ml"' in html and b'id="tab-ml"' in html
+                assert b'id="eye3dCanvas"' in html and b'id="section-mode"' not in html
         script = "../ML_Integration/web/solver-panel.js" if integrated else "solver-panel.js"
         with urlopen(urljoin(preview, script), timeout=10) as response:
             assert b"Same-input comparison" in response.read()
