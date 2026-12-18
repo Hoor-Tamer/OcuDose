@@ -1332,7 +1332,7 @@ function redrawAllStoryCanvases() {
     function loadEyeViewer() {
       if (eyeLoading) return;
       const message = document.getElementById('viewer-message');
-      eyeLoading = import('./eye3d.js').then(async viewer => {
+      eyeLoading = import('./eye3d.js?v=bolus').then(async viewer => {
         await viewer.eyeReady;
         if (femResult) window.setEyeField(femResult);
         window.updateEyeParameters(params, simTime);

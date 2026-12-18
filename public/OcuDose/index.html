@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OcuDose · Ocular drug transport</title>
   <link rel="icon" href="assets/ocudose-mark.svg">
-  <link rel="stylesheet" href="styles.css?v=orbit">
+  <link rel="stylesheet" href="styles.css?v=bolus">
 </head>
 <body>
   <div class="app-shell">
@@ -703,6 +703,7 @@
 
                 <div class="canvas-3d-wrap" id="eye3d-wrap">
                   <canvas id="eye3dCanvas" tabindex="0" aria-label="3D eye. Drag or use arrow keys to rotate. Use plus and minus to zoom, Home to reset."></canvas>
+                  <span id="cloud-label" hidden></span>
                   <div class="day-pill mono">Day <span id="badge-day" style="color:#DFDECA;">0.0</span> / <span id="badge-horizon">60.0</span></div>
                 </div>
 
@@ -720,6 +721,7 @@
                       <button type="button" data-field-mode="slice" onclick="window.setFieldMode?.('slice')">Slice</button>
                       <button type="button" data-field-mode="both" onclick="window.setFieldMode?.('both')">Both</button>
                     </div>
+                    <label><input id="local-bolus" type="checkbox" checked> Illustrate initial bolus</label>
                     <label><input id="half-eye-clip" type="checkbox" checked onchange="window.setHalfEyeClip?.(this.checked)"> Half-eye cutaway</label>
                     <label><input id="show-cref-contour" type="checkbox" onchange="window.setCrefContour?.(this.checked)"> C<sub>ref</sub> concentration contour</label>
                   </div>
@@ -756,10 +758,10 @@
                     </div>
                   </div>
                   <div class="legend-markers">
-                    <span><i class="legend-dot" style="background:#9F4149;"></i>Illustrative injector · the axisymmetric model averages the dose around the axis</span>
+                    <span><i class="legend-dot" style="background:#9F4149;"></i>Early cloud opacity illustrates a single injection. Turn off “Illustrate initial bolus” to see the ring from axial averaging.</span>
                     <span class="contour-legend-item" id="contour-legend-item"><i class="legend-dot" style="background:#a9e8e1;"></i>C<sub>ref</sub> concentration contour</span>
                   </div>
-                    <small class="legend-note">The calculation uses a full spheroid with an on-axis target representing the macula. The anatomical layers are illustrative.</small>
+                    <small class="legend-note">The calculation uses a full spheroid with an on-axis target representing the macula. Colors and probe readings use the axisymmetric PDE. The anatomical layers are illustrative.</small>
                 </div>
 
               </div>
@@ -1029,7 +1031,7 @@
   <script type="importmap">
     {"imports":{"three":"./assets/three-0.180.0/build/three.module.min.js","three/addons/":"./assets/three-0.180.0/examples/jsm/"}}
   </script>
-  <script src="app.js?v=orbit"></script>
+  <script src="app.js?v=bolus"></script>
   <script src="atlas.js"></script>
   <script type="module" src="../ML_Integration/web/solver-panel.js"></script>
 </body>

@@ -57,7 +57,7 @@ class PdeEndpointTests(unittest.TestCase):
             "C_ref": 0.12,
         }, snapshots=VERCEL_SNAPSHOT_DAYS)
 
-        self.assertEqual(result["field"]["times_days"][0], 0.0)
+        self.assertEqual(result["field"]["times_days"][:5], [0.0, 0.05, 0.1, 0.15, 0.2])
         self.assertEqual(result["field"]["times_days"][-1], 120.0)
         self.assertLess(len(VERCEL_SNAPSHOT_DAYS), 60)
         self.assertLess(len(json.dumps(result, allow_nan=False).encode("utf-8")), 4_000_000)

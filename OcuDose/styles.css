@@ -1712,6 +1712,11 @@ body:has(#tab-story.active) .story-scene { background:transparent; border:0; }
   background:radial-gradient(ellipse at center, var(--bg-card) 15%,var(--bg-warm));
 }
 #eye3dCanvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+#cloud-label {
+  position:absolute; left:12px; bottom:14px; font-size:12px; line-height:1.4;
+  padding:4px 8px; color:var(--text-muted); background:var(--bg-card);
+  border:1px solid var(--border); border-radius:4px; pointer-events:none;
+}
 #eye3dCanvas:focus-visible { outline-offset:-3px; }
 #viewer-message { display:block; font-size:12px; }
 #tab-simulator .concentration-probe { padding:0 16px 12px; font-size:12px; }

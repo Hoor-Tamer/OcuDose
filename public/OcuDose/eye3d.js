@@ -141,6 +141,9 @@ const volumeMaterial = new THREE.ShaderMaterial({
     halfEyeClip: { value: 1.0 },
     showContour: { value: 0.0 },
     renderCloud: { value: 1.0 },
+    bolusCenterMm: { value: new THREE.Vector2() },
+    bolusVariance: { value: 1.0 },
+    localOpacityMix: { value: 0.0 },
     stepCount: { value: 104.0 }
   },
   vertexShader: `
@@ -170,6 +173,9 @@ const volumeMaterial = new THREE.ShaderMaterial({
     uniform float halfEyeClip;
     uniform float showContour;
     uniform float renderCloud;
+    uniform vec2 bolusCenterMm;
+    uniform float bolusVariance;
+    uniform float localOpacityMix;
     uniform float stepCount;
 
     float maskedValue(vec2 index) {
@@ -243,6 +249,14 @@ const volumeMaterial = new THREE.ShaderMaterial({
             if (concentration > 0.0) {
               float normalized = clamp((log(concentration)/log(10.0)-logMinimum)/(logMaximum-logMinimum),0.0,1.0);
               float opticalDensity = (0.002+0.083*pow(normalized,1.15))*displaySensitivity*cloudOpacity;
+              // Only the opacity is illustrative. Hue and the point probe still read
+              // the axisymmetric FEM texture. Slice and contour modes bypass this.
+              if (localOpacityMix > 0.0) {
+                vec3 offsetMm = point * 1000.0 - vec3(bolusCenterMm, 0.0);
+                float gaussian = exp(-0.5 * dot(offsetMm, offsetMm) / bolusVariance);
+                float localDensity = 0.53 * gaussian * displaySensitivity * cloudOpacity / sqrt(bolusVariance);
+                opticalDensity = mix(opticalDensity, localDensity, localOpacityMix);
+              }
               float alpha = 1.0-exp(-opticalDensity*ds/0.00022);
               vec3 sampleColor = concentrationColor(normalized);
               if (showContour > 0.5 && previousConcentration < referenceConcentration && concentration >= referenceConcentration) {
@@ -425,7 +439,7 @@ function refreshConcentrationProbe() {
   if (!probe) return;
   if (!total) { probe.textContent = 'Selected point is outside the valid FEM domain.'; return; }
   value /= total;
-  probe.textContent = `r ${radial.toFixed(2)} mm · z ${axial.toFixed(2)} mm · ${value.toPrecision(4)} µg/mL at day ${latestEyeTime.toFixed(3)}`;
+  probe.textContent = `PDE · r ${radial.toFixed(2)} mm · z ${axial.toFixed(2)} mm · ${value.toPrecision(4)} µg/mL at day ${latestEyeTime.toFixed(3)}`;
 }
 
 const layerRules = {
@@ -692,7 +706,7 @@ function setField(result) {
   volumeMaterial.uniforms.domainMask.value = null;
   sliceMaterial.uniforms.fieldTexture.value = null;
   sliceMaterial.uniforms.domainMask.value = null;
-  if (!fieldResult) return;
+  if (!fieldResult) { updateBolusDisplay(0); return; }
 
   const { radial_mm: radial, axial_mm: axial, inside_mask: mask, concentration_ug_per_mL: frames } = fieldResult.field;
   const nr = radial.length;
@@ -739,6 +753,32 @@ function setField(result) {
   updateFieldMode();
 }
 
+// The 2D field has no azimuth. Illustrate only the initial spread about the
+// needle with the unbounded Gaussian width, then fade the opacity override
+// as that width grows past the radial offset. This blend is a display choice.
+const localToggle = document.getElementById('local-bolus');
+const cloudLabel = document.getElementById('cloud-label');
+function updateBolusDisplay(time) {
+  const u = volumeMaterial.uniforms;
+  const canIllustrate = fieldResult && localToggle.checked && fieldMode === 'cloud' && !u.showContour.value;
+  let blend = 0;
+  if (canIllustrate) {
+    const { a, rho, q, D } = fieldResult.inputs;
+    const { b, sigma } = fieldResult.fixed_parameters;
+    const r0 = rho * b;
+    const variance = sigma * sigma + 2 * D * time;
+    u.bolusCenterMm.value.set(r0, q * a);
+    u.bolusVariance.value = variance;
+    blend = 1 - THREE.MathUtils.smoothstep(Math.sqrt(variance), r0, 2 * r0);
+  }
+  u.localOpacityMix.value = blend;
+  const label = blend > 0 ? 'Illustrative bolus' : 'PDE field';
+  if (cloudLabel.textContent !== label) cloudLabel.textContent = label;
+  if (cloudLabel.hidden !== !fieldResult) cloudLabel.hidden = !fieldResult;
+  const locked = fieldMode !== 'cloud' || Boolean(u.showContour.value);
+  if (localToggle.disabled !== locked) localToggle.disabled = locked;
+}
+
 function updateField(time) {
   if (!fieldResult || !fieldTexture || Math.abs(time - lastFieldTime) < 0.0001) return;
   const times = fieldResult.field.times_days;
@@ -756,6 +796,7 @@ function updateField(time) {
   fieldTexture.needsUpdate = true;
   needsRender = true;
   lastFieldTime = time;
+  updateBolusDisplay(time);
   refreshConcentrationProbe();
 }
 
@@ -879,7 +920,9 @@ function updateFieldAppearance() {
   }
 }
 
+localToggle.addEventListener('change', updateFieldMode);
 function updateFieldMode() {
+  updateBolusDisplay(lastFieldTime);
   needsRender = true;
   if (slicePlane) slicePlane.visible = fieldMode !== 'cloud';
 }
@@ -905,6 +948,7 @@ window.setHalfEyeClip = enabled => {
 window.setCrefContour = enabled => {
   needsRender = true;
   volumeMaterial.uniforms.showContour.value = sliceMaterial.uniforms.showContour.value = enabled ? 1 : 0;
+  updateBolusDisplay(lastFieldTime);
   document.getElementById('contour-legend-item').classList.toggle('visible', enabled);
 };
 

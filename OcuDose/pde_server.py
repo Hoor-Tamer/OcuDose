@@ -36,7 +36,9 @@ SNAPSHOT_DAYS = tuple(sorted(set(
 )))
 VERCEL_SNAPSHOT_DAYS = tuple(
     day for index, day in enumerate(SNAPSHOT_DAYS)
-    if index % 4 == 0 or index == len(SNAPSHOT_DAYS) - 1
+    # Keep the first four steps so that the fast initial spread matches
+    # the local viewer. Sample the slow tail more sparsely to bound payloads.
+    if day <= 0.2 or index % (4 if day <= 120 else 5) == 0 or index == len(SNAPSHOT_DAYS) - 1
 )
 
 
