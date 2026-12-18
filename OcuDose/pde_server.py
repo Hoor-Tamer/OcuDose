@@ -34,6 +34,10 @@ SNAPSHOT_DAYS = tuple(sorted(set(
     + [float(day) for day in range(62, 121, 2)]
     + [float(day) for day in range(124, 481, 4)]
 )))
+VERCEL_SNAPSHOT_DAYS = tuple(
+    day for index, day in enumerate(SNAPSHOT_DAYS)
+    if index % 4 == 0 or index == len(SNAPSHOT_DAYS) - 1
+)
 
 
 def finite_or_none(value):
@@ -41,7 +45,7 @@ def finite_or_none(value):
     return value if np.isfinite(value) else None
 
 
-def solve_payload(payload: dict) -> dict:
+def solve_payload(payload: dict, snapshots=SNAPSHOT_DAYS) -> dict:
     params = {name: float(payload[name]) for name in BASELINE}
     validate_inputs(params)
     c_ref = float(payload.get("C_ref", FIXED["C_ref"]))
@@ -52,7 +56,7 @@ def solve_payload(payload: dict) -> dict:
         **params,
         C_ref=c_ref,
         **SOLVER_SETTINGS,
-        snapshots=SNAPSHOT_DAYS,
+        snapshots=snapshots,
         store_every=5,
     )
     mixed = well_mixed(params["a"], params["P_ant"], params["P_post"], C_ref=c_ref)
