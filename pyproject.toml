@@ -1,2 +1,15 @@
+[project]
+name = "ocudose"
+version = "1.0.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "fastapi==0.117.1",
+    "numpy==2.2.6",
+    "scipy==1.17.1",
+    "scikit-learn==1.9.1",
+    "joblib==1.6.0",
+    "threadpoolctl==3.8.0",
+]
+
 [tool.vercel]
 entrypoint = "app:app"

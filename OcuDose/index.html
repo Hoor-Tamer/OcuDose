@@ -620,36 +620,36 @@
               <div class="param-group">
                 <div class="param-top">
                   <label for="in-D"><strong>Diffusivity <span class="mono" style="color:var(--coral);">D</span></strong></label>
-                  <span class="mono" id="lbl-D" style="font-weight:700;">9.24 mm&sup2;/d</span>
+                  <span class="mono" id="lbl-D" style="font-weight:700;">9.2448 mm&sup2;/d</span>
                 </div>
-                <input id="in-D" type="range" min="4.6224" max="13.8672" step="0.05" value="9.24" oninput="handleParamInput()" />
+                <input id="in-D" type="range" min="4.6224" max="13.8672" step="0.0001" value="9.2448" oninput="handleParamInput()" />
                 <div class="param-bounds mono">
-                  <span>4.62</span>
-                  <span>13.87 mm&sup2;/d</span>
+                  <span>4.6224</span>
+                  <span>13.8672 mm&sup2;/d</span>
                 </div>
               </div>
 
               <div class="param-group">
                 <div class="param-top">
                   <label for="in-Pant"><strong>Anterior Exit <span class="mono" style="color:var(--coral);">P<sub>ant</sub></span></strong></label>
-                  <span class="mono" id="lbl-Pant" style="font-weight:700;">16.50 mm/d</span>
+                  <span class="mono" id="lbl-Pant" style="font-weight:700;">16.5024 mm/d</span>
                 </div>
-                <input id="in-Pant" type="range" min="10.7136" max="33.8688" step="0.10" value="16.50" oninput="handleParamInput()" />
+                <input id="in-Pant" type="range" min="10.7136" max="33.8688" step="0.0001" value="16.5024" oninput="handleParamInput()" />
                 <div class="param-bounds mono">
-                  <span>10.71</span>
-                  <span>33.87 mm/d</span>
+                  <span>10.7136</span>
+                  <span>33.8688 mm/d</span>
                 </div>
               </div>
 
               <div class="param-group">
                 <div class="param-top">
                   <label for="in-Ppost"><strong>Posterior Exit <span class="mono" style="color:var(--coral);">P<sub>post</sub></span></strong></label>
-                  <span class="mono" id="lbl-Ppost" style="font-weight:700;">0.156 mm/d</span>
+                  <span class="mono" id="lbl-Ppost" style="font-weight:700;">0.156384 mm/d</span>
                 </div>
-                <input id="in-Ppost" type="range" min="0.108000" max="0.210816" step="0.002" value="0.156" oninput="handleParamInput()" />
+                <input id="in-Ppost" type="range" min="0.108000" max="0.210816" step="0.000001" value="0.156384" oninput="handleParamInput()" />
                 <div class="param-bounds mono">
                   <span>0.108</span>
-                  <span>0.211 mm/d</span>
+                  <span>0.210816 mm/d</span>
                 </div>
               </div>
 
@@ -1031,8 +1031,8 @@
   <script type="importmap">
     {"imports":{"three":"./assets/three-0.180.0/build/three.module.min.js","three/addons/":"./assets/three-0.180.0/examples/jsm/"}}
   </script>
-  <script src="app.js?v=bolus"></script>
+  <script src="app.js?v=solver3"></script>
   <script src="atlas.js"></script>
-  <script type="module" src="../ML_Integration/web/solver-panel.js"></script>
+  <script type="module" src="../ML_Integration/web/solver-panel.js?v=solver2"></script>
 </body>
 </html>

@@ -47,6 +47,21 @@ async def read_json_body(request: Request, max_bytes: int) -> dict:
     return payload
 
 
+class SolverBusy(Exception):
+    pass
+
+
+def run_serialized(compute, *args):
+    # Wait in the worker, keeping the event loop available for ML-only calls.
+    # The worker owns the lock even if the client disconnects mid-simulation.
+    if not SOLVE_LOCK.acquire(timeout=35):
+        raise SolverBusy
+    try:
+        return compute(*args)
+    finally:
+        SOLVE_LOCK.release()
+
+
 @app.post("/api/solve")
 async def solve(request: Request) -> Response:
     try:
@@ -54,18 +69,16 @@ async def solve(request: Request) -> Response:
     except (TypeError, ValueError, json.JSONDecodeError) as error:
         return json_response(400, {"error": str(error)})
 
-    if not SOLVE_LOCK.acquire(blocking=False):
-        return json_response(409, {"error": "A PDE solve is already running."})
     try:
-        result = await asyncio.to_thread(solve_for_vercel, payload)
+        result = await asyncio.to_thread(run_serialized, solve_for_vercel, payload)
         return json_response(200, result)
+    except SolverBusy:
+        return json_response(503, {"error": "The PDE solver is busy. Please try again in a moment."})
     except (KeyError, TypeError, ValueError) as error:
         return json_response(400, {"error": str(error)})
     except Exception:
         logging.exception("PDE solver request failed")
         return json_response(500, {"error": "PDE solve failed."})
-    finally:
-        SOLVE_LOCK.release()
 
 
 @app.get("/api/ml-solver")
@@ -92,17 +105,17 @@ async def ml_solve(request: Request) -> Response:
         return json_response(400, {"error": str(error)})
 
     run_pde = payload["mode"] == "compare"
-    if run_pde and not SOLVE_LOCK.acquire(blocking=False):
-        return json_response(409, {"error": "A PDE solve is already running."})
     try:
         predictor, _ = await asyncio.to_thread(get_ml_service)
-        result = await asyncio.to_thread(compare_for_vercel, predictor, inputs, run_pde)
+        if run_pde:
+            result = await asyncio.to_thread(run_serialized, compare_for_vercel, predictor, inputs, True)
+        else:
+            result = await asyncio.to_thread(compare_for_vercel, predictor, inputs, False)
         return json_response(200, result)
+    except SolverBusy:
+        return json_response(503, {"error": "The PDE solver is busy. Please try again in a moment."})
     except (TypeError, ValueError, OverflowError) as error:
         return json_response(400, {"error": str(error)})
     except Exception:
         logging.exception("ML solver request failed")
         return json_response(500, {"error": "The solver could not complete this request."})
-    finally:
-        if run_pde:
-            SOLVE_LOCK.release()

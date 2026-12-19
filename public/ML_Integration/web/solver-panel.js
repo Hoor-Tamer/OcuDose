@@ -13,10 +13,33 @@ const digits = (value, precision = 3) => new Intl.NumberFormat("en", {
 const duration = (ms) => ms >= 1000 ? `${digits(ms / 1000)} s` : `${digits(ms)} ms`;
 const stylesheet = new URL("./solver-panel.css", import.meta.url);
 
+async function requestSolver(endpoint, options = {}) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), options.method ? 90000 : 45000);
+  try {
+    const response = await fetch(endpoint, { ...options, signal: controller.signal });
+    if (!response.headers.get("content-type")?.includes("application/json")) {
+      throw new Error("Solver unavailable. Please try again.");
+    }
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || "The solver request failed.");
+    return payload;
+  } catch (error) {
+    if (controller.signal.aborted) throw new Error("The solver timed out. Please try again.");
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 class OcuDoseMLSolver extends HTMLElement {
-  async connectedCallback() {
+  connectedCallback() {
     if (this.shadowRoot) return;
     const root = this.attachShadow({ mode: "open" });
+    this.loadPanel(root);
+  }
+
+  async loadPanel(root) {
     root.innerHTML = `
       <link rel="stylesheet" href="${stylesheet}">
       <section aria-labelledby="ml-title">
@@ -52,9 +75,7 @@ class OcuDoseMLSolver extends HTMLElement {
       status.removeAttribute("data-error");
     };
     try {
-      const res = await fetch(endpoint);
-      if (!res.ok) throw new Error("Solver settings could not be loaded.");
-      const protocol = await res.json();
+      const protocol = await requestSolver(endpoint);
       for (const [key, title, unit] of parameters) {
         const { lo, hi } = protocol.ranges[key];
         const label = document.createElement("label");
@@ -85,12 +106,10 @@ class OcuDoseMLSolver extends HTMLElement {
         controls.disabled = true;
         status.textContent = mode === "compare" ? "Running both solvers. The PDE calculation can take several seconds." : "Calculating ML exposure…";
         try {
-          const res = await fetch(endpoint, {
+          const data = await requestSolver(endpoint, {
             method: "POST", headers: {"Content-Type": "application/json"},
             body: JSON.stringify({ mode, inputs }),
           });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.error || "The solver request failed.");
           result.innerHTML = this.renderResult(data, protocol);
           result.hidden = false;
           status.textContent = data.comparison_message || "Result ready.";
@@ -107,6 +126,11 @@ class OcuDoseMLSolver extends HTMLElement {
     } catch (error) {
       status.textContent = error.message;
       status.dataset.error = "";
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.textContent = "Retry loading settings";
+      retry.addEventListener("click", () => this.loadPanel(root), { once: true });
+      status.after(retry);
     }
   }
 

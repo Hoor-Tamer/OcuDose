@@ -1303,9 +1303,9 @@ function redrawAllStoryCanvases() {
 
     let params = {
       a: 8.89,
-      D: 9.24,
-      Pant: 16.50,
-      Ppost: 0.156,
+      D: 9.2448,
+      Pant: 16.5024,
+      Ppost: 0.156384,
       rho: 0.25,
       q: 0.00
     };
@@ -1504,9 +1504,9 @@ function redrawAllStoryCanvases() {
 
       document.getElementById('lbl-a').textContent = `${a.toFixed(2)} mm`;
       document.getElementById('lbl-vol').textContent = V_mL.toFixed(2);
-      document.getElementById('lbl-D').textContent = `${D.toFixed(2)} mm²/d`;
-      document.getElementById('lbl-Pant').textContent = `${Pant.toFixed(2)} mm/d`;
-      document.getElementById('lbl-Ppost').textContent = `${Ppost.toFixed(3)} mm/d`;
+      document.getElementById('lbl-D').textContent = `${D.toFixed(4)} mm²/d`;
+      document.getElementById('lbl-Pant').textContent = `${Pant.toFixed(4)} mm/d`;
+      document.getElementById('lbl-Ppost').textContent = `${Ppost.toFixed(6)} mm/d`;
       document.getElementById('lbl-rho').textContent = rho.toFixed(2);
       document.getElementById('lbl-q').textContent = (q >= 0 ? '+' : '') + q.toFixed(2);
 
@@ -1571,7 +1571,7 @@ function redrawAllStoryCanvases() {
         if (!femResult) document.getElementById('pde-run-status').textContent = 'Automatic calculation is paused. Run this scenario when you are ready.';
         return;
       }
-      if (!femResult) {
+      if (!femResult || isShowingPreviousScenario) {
         document.getElementById('pde-run-status').textContent = 'Calculating the current settings…';
         queueAutoSolve(0);
       }
@@ -1591,6 +1591,8 @@ function redrawAllStoryCanvases() {
     async function runPdeSolver() {
       const button = document.getElementById('btn-run-pde');
       if (button.disabled) return;
+      clearTimeout(autoSolveTimer);
+      autoSolveTimer = null;
       if (femResult) {
         simPlaying = false;
         document.getElementById('btn-play-pause').textContent = 'Play';
@@ -1605,8 +1607,11 @@ function redrawAllStoryCanvases() {
         ? 'The last completed result stays visible until the new solve returns a complete, validated field.'
         : 'The numerical model is calculating concentration through the vitreous and the modeled target.';
       const started = performance.now();
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 90000);
       try {
         const response = await fetch('/api/solve', {
+          signal: controller.signal,
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1619,6 +1624,9 @@ function redrawAllStoryCanvases() {
             C_ref: CONST.Cref
           })
         });
+        if (!response.headers.get('content-type')?.includes('application/json')) {
+          throw new Error('Solver unavailable. Please run the scenario again');
+        }
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || `Server returned ${response.status}`);
         if (requestRevision !== solveRevision) return;
@@ -1666,12 +1674,15 @@ function redrawAllStoryCanvases() {
         renderSimFrame();
       } catch (error) {
         if (requestRevision !== solveRevision) return;
-        runStatus.textContent = `The scenario could not be calculated: ${error.message}.`;
+        runStatus.textContent = controller.signal.aborted
+          ? 'The solver timed out. Please run the scenario again.'
+          : `The scenario could not be calculated: ${error.message}`;
         document.getElementById('pde-story-title').textContent = femResult ? 'Previous scenario retained' : 'The model could not finish this scenario';
         document.getElementById('pde-story-copy').textContent = femResult
           ? 'The previous completed result is still displayed. Check the solver and rerun the changed settings.'
-          : 'Check that the local solver is running and that each setting is within its displayed range.';
+          : 'Check the settings and select Run scenario to retry.';
       } finally {
+        clearTimeout(timeout);
         button.disabled = false;
         button.textContent = 'Run scenario';
         if (requestRevision !== solveRevision && document.getElementById('auto-solve-on-change')?.checked) queueAutoSolve(0);
@@ -1734,10 +1745,10 @@ function redrawAllStoryCanvases() {
 
     function applySimPreset(preset) {
       const presets = {
-        baseline:  { a: 8.89,  D: 9.24,  Pant: 16.50, Ppost: 0.156, rho: 0.25, q: 0.00 },
+        baseline:  { a: 8.89,  D: 9.2448,  Pant: 16.5024, Ppost: 0.156384, rho: 0.25, q: 0.00 },
         fast:      { a: 8.40,  D: 13.20, Pant: 31.50, Ppost: 0.195, rho: 0.35, q: 0.20 },
         myopic:    { a: 10.55, D: 8.80,  Pant: 14.00, Ppost: 0.140, rho: 0.25, q: 0.00 },
-        posterior: { a: 8.89,  D: 9.24,  Pant: 16.50, Ppost: 0.156, rho: 0.12, q: -0.36 }
+        posterior: { a: 8.89,  D: 9.2448,  Pant: 16.5024, Ppost: 0.156384, rho: 0.12, q: -0.36 }
       };
       const p = presets[preset] || presets.baseline;
       document.getElementById('in-a').value = p.a;

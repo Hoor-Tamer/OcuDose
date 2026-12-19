@@ -7,7 +7,7 @@
   "functions": {
     "app.py": {
       "maxDuration": 300,
-      "includeFiles": "{Solver_Visualization_Export/**,ML_Integration/model/**}"
+      "includeFiles": "{vercel_api.py,OcuDose/pde_server.py,Solver_Visualization_Export/*.py,ML_Integration/*.py,ML_Integration/model/**}"
     }
   }
 }
